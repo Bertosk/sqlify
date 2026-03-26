@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQLify — Learn SQL from Zero</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #00e5a0;
+    --accent2: #7c6af7;
+    --accent3: #ff6b6b;
+    --accent4: #f5c542;
+    --text: #e8eaf2;
+    --text-muted: #6b7399;
+    --text-dim: #3a4060;
+    --keyword: #7c6af7;
+    --string: #00e5a0;
+    --number: #f5c542;
+    --comment: #4a5280;
+    --table: #ff9d6b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .progress-bar {
+    width: 180px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+  .level-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    flex: 1;
+    min-height: 0;
+    height: calc(100vh - 57px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .sidebar-section {
+    padding: 8px 20px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .lesson-item:hover { background: var(--surface2); color: var(--text); }
+  .lesson-item.active {
+    background: rgba(0,229,160,0.07);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  .lesson-item.completed { color: var(--text-muted); }
+  .lesson-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .lesson-item.active .lesson-dot { background: var(--accent); color: var(--bg); }
+  .lesson-item.completed .lesson-dot { background: var(--surface2); color: var(--accent); border: 1px solid var(--accent); }
+  .lesson-num { font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+  /* MAIN CONTENT */
+  .main {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+  }
+
+  .content-area {
+    overflow-y: auto;
+    padding: 32px 40px;
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .content-area::-webkit-scrollbar { width: 4px; }
+  .content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* LESSON CONTENT */
+  .lesson-header {
+    margin-bottom: 28px;
+  }
+  .lesson-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+  .lesson-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+  .lesson-subtitle {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .lesson-body {
+    line-height: 1.75;
+    font-size: 15px;
+    color: #c5c9de;
+  }
+  .lesson-body h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 28px 0 10px;
+  }
+  .lesson-body p { margin-bottom: 14px; }
+  .lesson-body strong { color: var(--text); font-weight: 600; }
+  .lesson-body em { color: var(--accent); font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 13px; background: rgba(0,229,160,0.08); padding: 1px 5px; border-radius: 4px; }
+
+  /* SQL CODE BLOCK */
+  .sql-block {
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 18px 0;
+    position: relative;
+  }
+  .sql-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .sql-dots { display: flex; gap: 6px; }
+  .sql-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .sql-dot:nth-child(1) { background: #ff5f57; }
+  .sql-dot:nth-child(2) { background: #febc2e; }
+  .sql-dot:nth-child(3) { background: #28c840; }
+  .sql-code {
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .sql-code::-webkit-scrollbar { height: 4px; }
+  .sql-code::-webkit-scrollbar-thumb { background: var(--border); }
+  .kw { color: var(--keyword); font-weight: 700; }
+  .str { color: var(--string); }
+  .num { color: var(--number); }
+  .cmt { color: var(--comment); font-style: italic; }
+  .tbl { color: var(--table); }
+  .fn { color: #60c8ff; }
+
+  /* TABLE VISUALIZATION */
+  .table-viz {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 18px 0;
+  }
+  .table-viz-header {
+    padding: 10px 16px;
+    background: rgba(124,106,247,0.1);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .db-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .db-table th {
+    background: var(--surface2);
+    padding: 9px 14px;
+    text-align: left;
+    color: var(--accent2);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .db-table td {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(37,42,58,0.5);
+    color: var(--text-muted);
+  }
+  .db-table tr:last-child td { border-bottom: none; }
+  .db-table tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+  .db-table td.highlight { color: var(--accent); }
+
+  /* CALLOUT BOXES */
+  .callout {
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 16px 0;
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .callout-tip { background: rgba(0,229,160,0.06); border: 1px solid rgba(0,229,160,0.2); }
+  .callout-warn { background: rgba(245,197,66,0.06); border: 1px solid rgba(245,197,66,0.2); }
+  .callout-info { background: rgba(124,106,247,0.06); border: 1px solid rgba(124,106,247,0.2); }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout-tip .callout-title { color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+  .callout-warn .callout-title { color: var(--accent4); font-weight: 600; margin-bottom: 4px; }
+  .callout-info .callout-title { color: var(--accent2); font-weight: 600; margin-bottom: 4px; }
+
+  /* INTERACTIVE EXERCISE */
+  .exercise-panel {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+  .exercise-header {
+    padding: 14px 20px;
+    background: rgba(124,106,247,0.1);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .exercise-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent2);
+  }
+  .exercise-badge {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 8px;
+    background: rgba(124,106,247,0.2);
+    border-radius: 5px;
+    color: var(--accent2);
+  }
+  .exercise-prompt {
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .exercise-editor {
+    position: relative;
+  }
+  .exercise-textarea {
+    width: 100%;
+    background: #080a0e;
+    border: none;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    padding: 16px 20px;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    line-height: 1.7;
+  }
+  .exercise-actions {
+    display: flex;
+    gap: 10px;
+    padding: 12px 20px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+  }
+  .btn {
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #00ccaa; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent2); color: var(--text); }
+  .btn-ask {
+    background: var(--surface2);
+    color: var(--accent2);
+    border: 1px solid rgba(124,106,247,0.3);
+    margin-left: auto;
+  }
+  .btn-ask:hover { background: rgba(124,106,247,0.15); }
+
+  /* RESULT BOX */
+  .result-box {
+    margin: 0 0 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 14px 20px;
+    font-size: 13px;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .result-success {
+    color: var(--accent);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .result-error {
+    color: var(--accent3);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .result-message { color: var(--text-muted); line-height: 1.5; }
+
+  /* AI CHAT PANEL */
+  .ai-panel {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+  }
+  .ai-panel-header {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .ai-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .ai-panel-title { font-weight: 500; color: var(--text); }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 220px;
+    min-height: 80px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 3px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    max-width: 95%;
+  }
+  .msg-ai { }
+  .msg-user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+  .msg-ai .msg-bubble {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 2px 10px 10px 10px;
+  }
+  .msg-user .msg-bubble {
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.25);
+    color: var(--text);
+    border-radius: 10px 2px 10px 10px;
+  }
+  .msg-bubble code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(0,0,0,0.3);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--accent);
+  }
+  .msg-bubble strong { color: var(--accent2); }
+
+  .chat-input-area {
+    display: flex;
+    gap: 10px;
+    padding: 12px 24px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .chat-input:focus { border-color: var(--accent2); }
+  .chat-input::placeholder { color: var(--text-dim); }
+  .btn-send {
+    padding: 9px 18px;
+    background: var(--accent2);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn-send:hover { background: #9080ff; }
+  .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* NAVIGATION */
+  .nav-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .btn-nav {
+    padding: 11px 22px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-nav-next {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: transparent;
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .btn-nav-next:hover { background: #00ccaa; color: var(--bg); border-color: transparent; }
+
+  .typing-indicator {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+    40% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  .stars {
+    display: flex;
+    gap: 4px;
+    font-size: 18px;
+    margin: 16px 0 8px;
+  }
+
+  /* API KEY */
+  .api-key-wrap { display:flex; align-items:center; }
+  .api-key-inner {
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:9px; padding:5px 5px 5px 12px;
+  }
+  .api-key-label { font-size:12px; color:var(--accent2); font-weight:500; white-space:nowrap; }
+  .api-key-input {
+    background:var(--bg); border:1px solid var(--border); color:var(--text);
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px 10px;
+    border-radius:6px; outline:none; width:200px; transition:border-color 0.15s;
+  }
+  .api-key-input:focus { border-color:var(--accent2); }
+  .api-key-input::placeholder { color:var(--text-dim); }
+  .api-key-btn {
+    padding:6px 14px; background:var(--accent2); color:white; border:none;
+    border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; transition:background 0.15s;
+  }
+  .api-key-btn:hover { background:#9080ff; }
+  .api-key-saved {
+    display:flex; align-items:center; gap:10px; font-size:13px;
+    padding:6px 12px; background:rgba(0,229,160,0.07);
+    border:1px solid rgba(0,229,160,0.2); border-radius:9px;
+  }
+  .api-key-change {
+    font-size:11px; color:var(--text-dim); background:none; border:none;
+    cursor:pointer; text-decoration:underline; font-family:'Inter',sans-serif;
+  }
+  .api-key-change:hover { color:var(--text-muted); }
+
+
+  /* ── TABS ─────────────────────────────────────────────────── */
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn .tab-icon { margin-right: 6px; }
+
+  /* ── CHEAT SHEET ───────────────────────────────────────────── */
+  #cheatSheet {
+    display: none;
+    overflow-y: auto;
+    height: calc(100vh - 57px - 41px);
+    background: var(--bg);
+    padding: 32px 40px 60px;
+  }
+  #cheatSheet::-webkit-scrollbar { width: 5px; }
+  #cheatSheet::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .cs-hero {
+    text-align: center;
+    padding: 36px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .cs-hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .cs-hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+  }
+  .cs-hero h1 span { color: var(--accent); }
+  .cs-hero p { color: var(--text-muted); font-size: 15px; }
+
+  .cs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .cs-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .cs-card:hover { border-color: var(--accent2); }
+  .cs-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .cs-card-icon { font-size: 18px; }
+  .cs-card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .cs-card-badge {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .cs-card-body { padding: 16px 18px; }
+
+  .cs-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .cs-code {
+    background: #080a0e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    white-space: pre;
+    overflow-x: auto;
+    margin-bottom: 10px;
+  }
+  .cs-code::-webkit-scrollbar { height: 3px; }
+  .cs-code::-webkit-scrollbar-thumb { background: var(--border); }
+  .cs-code:last-child { margin-bottom: 0; }
+
+  .cs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .cs-table th {
+    background: var(--surface2);
+    padding: 7px 10px;
+    text-align: left;
+    color: var(--accent2);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cs-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(37,42,58,0.5);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  .cs-table tr:last-child td { border-bottom: none; }
+  .cs-table .hl { color: var(--accent); }
+  .cs-table .hl2 { color: var(--accent2); }
+  .cs-table .hl3 { color: var(--accent4); }
+
+  .cs-tip {
+    background: rgba(0,229,160,0.06);
+    border: 1px solid rgba(0,229,160,0.15);
+    border-radius: 7px;
+    padding: 10px 13px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+  .cs-tip strong { color: var(--accent); }
+
+  .cs-warn {
+    background: rgba(245,197,66,0.06);
+    border: 1px solid rgba(245,197,66,0.15);
+    border-radius: 7px;
+    padding: 10px 13px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+  .cs-warn strong { color: var(--accent4); }
+
+  .cs-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 32px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cs-full { grid-column: 1 / -1; }
+
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .content-area { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">SQL<span>ify</span></div>
+  <div class="progress-bar-wrap">
+    <div class="level-badge" id="levelBadge">BEGINNER</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 5%"></div></div>
+    <span id="progressText">0 / 19</span>
+  </div>
+  <div class="api-key-wrap">
+    <div class="api-key-inner" id="apiKeyForm">
+      <span class="api-key-label">✦ Your Anthropic API Key</span>
+      <input type="password" id="apiKeyInput" class="api-key-input" placeholder="sk-ant-api03-..." />
+      <button class="api-key-btn" onclick="saveApiKey()">Save</button>
+    </div>
+    <div class="api-key-saved" id="apiKeySaved" style="display:none">
+      <span style="color:var(--accent)">✦ Tutor ready</span>
+      <button class="api-key-change" onclick="changeApiKey()">Change key</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tabTutorial" onclick="switchTab('tutorial')"><span class="tab-icon">📚</span>SQL Tutorial</button>
+  <button class="tab-btn" id="tabCheatsheet" onclick="switchTab('cheatsheet')"><span class="tab-icon">📋</span>Data Analysis Cheat Sheet</button>
+</div>
+
+<div id="cheatSheet">
+  <div class="cs-hero">
+    <div class="cs-hero-tag">Reference Guide</div>
+    <h1>SQL for Data <span>Analysis</span></h1>
+    <p>A complete cheat sheet — SELECT, Dates, Window Functions, CTEs, GROUP BY extensions &amp; more</p>
+  </div>
+
+  <!-- ─────── SECTION: QUERYING ─────── -->
+  <div class="cs-section-title">⚡ Core Querying</div>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🔍</div><div class="cs-card-title">SELECT Basics</div><div class="cs-card-badge">BEGINNER</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Fetch specific columns, filter rows, and use pattern matching.</p>
+        <div class="cs-code"><span class="kw">SELECT</span> id, name <span class="kw">FROM</span> product;
+
+<span class="cmt">-- Concatenate columns</span>
+<span class="kw">SELECT</span> name || <span class="str">' - '</span> || description <span class="kw">FROM</span> product;
+
+<span class="cmt">-- Filter: price above 15</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> product <span class="kw">WHERE</span> price > <span class="num">15</span>;
+
+<span class="cmt">-- Range</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> product
+<span class="kw">WHERE</span> price <span class="kw">BETWEEN</span> <span class="num">50</span> <span class="kw">AND</span> <span class="num">150</span>;
+
+<span class="cmt">-- Pattern: starts with P or ends with s</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> product
+<span class="kw">WHERE</span> name <span class="kw">LIKE</span> <span class="str">'P%'</span> <span class="kw">OR</span> name <span class="kw">LIKE</span> <span class="str">'%s'</span>;
+
+<span class="cmt">-- Not null values only</span>
+<span class="kw">SELECT</span> name <span class="kw">FROM</span> product <span class="kw">WHERE</span> price <span class="kw">IS NOT NULL</span>;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📊</div><div class="cs-card-title">Aggregate Functions</div><div class="cs-card-badge">BEGINNER</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Compute statistics across rows. NULL values are ignored by all aggregates except COUNT(*).</p>
+        <div class="cs-code"><span class="cmt">-- Total row count</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> product;
+
+<span class="cmt">-- Non-null count</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(price) <span class="kw">FROM</span> product;
+
+<span class="cmt">-- Unique values count</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> category) <span class="kw">FROM</span> product;
+
+<span class="cmt">-- Min / Max</span>
+<span class="kw">SELECT</span> <span class="fn">MIN</span>(price), <span class="fn">MAX</span>(price) <span class="kw">FROM</span> product;
+
+<span class="cmt">-- Sum per category</span>
+<span class="kw">SELECT</span> category, <span class="fn">SUM</span>(price)
+<span class="kw">FROM</span> product <span class="kw">GROUP BY</span> category;
+
+<span class="cmt">-- Average, filtered groups</span>
+<span class="kw">SELECT</span> category, <span class="fn">AVG</span>(price)
+<span class="kw">FROM</span> product <span class="kw">GROUP BY</span> category
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(price) > <span class="num">3.0</span>;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🔢</div><div class="cs-card-title">Computations & Rounding</div><div class="cs-card-badge">BEGINNER</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Basic math, rounding numbers, and handling integer division pitfalls.</p>
+        <div class="cs-code"><span class="cmt">-- Seconds in a week</span>
+<span class="kw">SELECT</span> <span class="num">60</span> * <span class="num">60</span> * <span class="num">24</span> * <span class="num">7</span>;  <span class="cmt">-- 604800</span>
+
+<span class="cmt">-- Round to nearest integer</span>
+<span class="kw">SELECT</span> <span class="fn">ROUND</span>(<span class="num">1234.56789</span>);  <span class="cmt">-- 1235</span>
+
+<span class="cmt">-- Round to 2 decimal places</span>
+<span class="kw">SELECT</span> <span class="fn">ROUND</span>(<span class="fn">AVG</span>(price), <span class="num">2</span>)
+<span class="kw">FROM</span> product <span class="kw">WHERE</span> category_id = <span class="num">21</span>;
+<span class="cmt">-- result: 124.56</span></div>
+        <div class="cs-warn"><strong>⚠ Integer Division:</strong> In PostgreSQL &amp; SQL Server, <code>123 / 2 = 61</code> (not 61.5). Cast one side: <code>CAST(123 AS decimal) / 2 = 61.5</code></div>
+        <div class="cs-tip"><strong>Division by zero:</strong> Use NULLIF to avoid errors: <code>count / NULLIF(count_all, 0)</code></div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🔗</div><div class="cs-card-title">JOIN</div><div class="cs-card-badge">INTERMEDIATE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Combine data from multiple tables on a shared key.</p>
+        <div class="cs-code"><span class="kw">SELECT</span>
+  orders.order_date,
+  product.name <span class="kw">AS</span> product,
+  amount
+<span class="kw">FROM</span> orders
+<span class="kw">JOIN</span> product
+  <span class="kw">ON</span> product.id = orders.product_id;</div>
+        <table class="cs-table"><thead><tr><th>Type</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td class="hl2">INNER JOIN</td><td>Matching rows only</td></tr>
+          <tr><td class="hl2">LEFT JOIN</td><td>All left + matched right (NULL if no match)</td></tr>
+          <tr><td class="hl2">RIGHT JOIN</td><td>All right + matched left</td></tr>
+          <tr><td class="hl2">FULL OUTER JOIN</td><td>All rows from both, NULLs for gaps</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+  </div><!-- end core querying grid -->
+
+  <!-- ─────── SECTION: DATE & TIME ─────── -->
+  <div class="cs-section-title">📅 Date &amp; Time</div>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🕐</div><div class="cs-card-title">Date &amp; Time Types</div><div class="cs-card-badge">REFERENCE</div></div>
+      <div class="cs-card-body">
+        <table class="cs-table"><thead><tr><th>Type</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">DATE</td><td>2024-03-15</td></tr>
+          <tr><td class="hl">TIME</td><td>14:39:53</td></tr>
+          <tr><td class="hl">TIMESTAMP</td><td>2024-03-15 14:39:53.66-05</td></tr>
+        </tbody></table>
+        <div class="cs-code" style="margin-top:10px"><span class="cmt">-- Current values</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_DATE</span>;       <span class="cmt">-- 2024-03-15</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_TIME</span>;       <span class="cmt">-- 14:39:53</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_TIMESTAMP</span>;  <span class="cmt">-- full datetime</span>
+
+<span class="cmt">-- SQL Server equivalent</span>
+<span class="kw">SELECT</span> <span class="fn">GETDATE</span>();
+
+<span class="cmt">-- Cast a string to date</span>
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'2024-12-31'</span> <span class="kw">AS</span> date);
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'2024-12-31 23:59:00'</span> <span class="kw">AS</span> timestamp);</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🗓</div><div class="cs-card-title">Filtering by Date Range</div><div class="cs-card-badge">INTERMEDIATE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Use comparison operators on date/timestamp columns. Be careful with upper bounds on timestamps.</p>
+        <div class="cs-code"><span class="cmt">-- Sales in July 2024</span>
+<span class="kw">SELECT</span> order_date, product_name, quantity
+<span class="kw">FROM</span> sales
+<span class="kw">WHERE</span> order_date >= <span class="str">'2024-07-01'</span>
+  <span class="kw">AND</span> order_date <  <span class="str">'2024-08-01'</span>;
+
+<span class="cmt">-- Last 7 days (rolling)</span>
+<span class="kw">SELECT</span> delivery_date, address
+<span class="kw">FROM</span> sales
+<span class="kw">WHERE</span> delivery_date <= <span class="fn">CURRENT_DATE</span>
+  <span class="kw">AND</span> delivery_date >= <span class="fn">CURRENT_DATE</span>
+      - <span class="kw">INTERVAL</span> <span class="str">'7'</span> <span class="kw">DAY</span>;
+
+<span class="cmt">-- SQL Server: last 7 days</span>
+<span class="kw">WHERE</span> delivery_date >= <span class="fn">DATEADD</span>(<span class="kw">DAY</span>, <span class="num">-7</span>, <span class="fn">GETDATE</span>());</div>
+        <div class="cs-tip"><strong>Tip:</strong> Use <code>&lt; '2024-08-01'</code> not <code>&lt;= '2024-07-31'</code> for timestamps — the latter misses records between midnight and 23:59:59.</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">✂️</div><div class="cs-card-title">Extracting Date Parts &amp; Grouping</div><div class="cs-card-badge">INTERMEDIATE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Pull out year, month, day, hour etc. Always group by BOTH year AND month to avoid collapsing across years.</p>
+        <div class="cs-code"><span class="cmt">-- Extract parts</span>
+<span class="kw">SELECT</span>
+  <span class="fn">EXTRACT</span>(<span class="kw">YEAR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> yr,
+  <span class="fn">EXTRACT</span>(<span class="kw">MONTH</span> <span class="kw">FROM</span> order_date) <span class="kw">AS</span> mo,
+  <span class="fn">EXTRACT</span>(<span class="kw">DAY</span>   <span class="kw">FROM</span> order_date) <span class="kw">AS</span> dy,
+  <span class="fn">EXTRACT</span>(<span class="kw">HOUR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> hr
+<span class="kw">FROM</span> sales;
+
+<span class="cmt">-- SQL Server equivalent</span>
+<span class="kw">SELECT</span> <span class="fn">DATEPART</span>(<span class="kw">YEAR</span>, order_date) <span class="kw">FROM</span> sales;
+
+<span class="cmt">-- Count sales by month</span>
+<span class="kw">SELECT</span>
+  <span class="fn">EXTRACT</span>(<span class="kw">YEAR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> year,
+  <span class="fn">EXTRACT</span>(<span class="kw">MONTH</span> <span class="kw">FROM</span> order_date) <span class="kw">AS</span> month,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> count
+<span class="kw">FROM</span> sales
+<span class="kw">GROUP BY</span> year, month  <span class="cmt">-- both required!</span>
+<span class="kw">ORDER BY</span> year, month;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">⏱</div><div class="cs-card-title">Intervals</div><div class="cs-card-badge">INTERMEDIATE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Intervals measure the difference between two time points. Use them for rolling windows and date arithmetic.</p>
+        <div class="cs-code"><span class="cmt">-- Interval syntax</span>
+<span class="kw">INTERVAL</span> <span class="str">'1'</span> <span class="kw">DAY</span>    <span class="cmt">-- parts: YEAR MONTH DAY</span>
+<span class="kw">INTERVAL</span> <span class="str">'3'</span> <span class="kw">HOUR</span>   <span class="cmt">--        HOUR MINUTE SECOND</span>
+
+<span class="cmt">-- Subtract 1 year from a date</span>
+<span class="kw">SELECT</span> <span class="fn">CAST</span>(<span class="str">'2024-07-05'</span> <span class="kw">AS</span> <span class="kw">TIMESTAMP</span>)
+       - <span class="kw">INTERVAL</span> <span class="str">'1'</span> <span class="kw">YEAR</span>;
+<span class="cmt">-- result: 2023-07-05 00:00:00</span>
+
+<span class="cmt">-- Customers who ordered within 1 month of signup</span>
+<span class="kw">SELECT</span> id <span class="kw">FROM</span> customers
+<span class="kw">WHERE</span> first_order_date <=
+      registration_date + <span class="kw">INTERVAL</span> <span class="str">'1'</span> <span class="kw">MONTH</span>;</div>
+        <div class="cs-warn"><strong>⚠ SQL Server:</strong> Intervals are not supported — use <code>DATEADD(DAY, -7, GETDATE())</code> instead.</div>
+      </div>
+    </div>
+
+  </div><!-- end date grid -->
+
+  <!-- ─────── SECTION: CASE WHEN ─────── -->
+  <div class="cs-section-title">🔀 Conditional Logic</div>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🔀</div><div class="cs-card-title">CASE WHEN</div><div class="cs-card-badge">INTERMEDIATE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">If/else logic inside SQL. Conditions are evaluated in order — first match wins.</p>
+        <div class="cs-code"><span class="cmt">-- Label products by price tier</span>
+<span class="kw">SELECT</span> name,
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> price > <span class="num">150</span> <span class="kw">THEN</span> <span class="str">'Premium'</span>
+    <span class="kw">WHEN</span> price > <span class="num">100</span> <span class="kw">THEN</span> <span class="str">'Mid-range'</span>
+    <span class="kw">ELSE</span>                   <span class="str">'Standard'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> price_category
+<span class="kw">FROM</span> product;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📦</div><div class="cs-card-title">CASE WHEN + GROUP BY</div><div class="cs-card-badge">INTERMEDIATE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Combine CASE WHEN with GROUP BY to build custom categories, or use SUM/COUNT with CASE to count conditionally.</p>
+        <div class="cs-code"><span class="cmt">-- Count products per tier</span>
+<span class="kw">SELECT</span>
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> price > <span class="num">150</span> <span class="kw">THEN</span> <span class="str">'Premium'</span>
+    <span class="kw">WHEN</span> price > <span class="num">100</span> <span class="kw">THEN</span> <span class="str">'Mid-range'</span>
+    <span class="kw">ELSE</span> <span class="str">'Standard'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> tier,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> products
+<span class="kw">FROM</span> product <span class="kw">GROUP BY</span> tier;
+
+<span class="cmt">-- Count large orders per customer</span>
+<span class="kw">SELECT</span> customer_id,
+  <span class="fn">SUM</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> quantity > <span class="num">10</span>
+      <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> large_orders
+<span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> customer_id;</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─────── SECTION: GROUP BY EXTENSIONS ─────── -->
+  <div class="cs-section-title">📊 GROUP BY Extensions</div>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📋</div><div class="cs-card-title">GROUPING SETS</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Compute multiple grouping combinations in a single query — no UNION needed.</p>
+        <div class="cs-code"><span class="kw">SELECT</span> region, product, <span class="fn">COUNT</span>(order_id)
+<span class="kw">FROM</span> sales
+<span class="kw">GROUP BY GROUPING SETS</span> (
+  (region, product),  <span class="cmt">-- detail</span>
+  ()                  <span class="cmt">-- grand total</span>
+);</div>
+        <table class="cs-table" style="margin-top:10px"><thead><tr><th>region</th><th>product</th><th>count</th></tr></thead>
+        <tbody>
+          <tr><td>USA</td><td>Laptop</td><td>10</td></tr>
+          <tr><td>UK</td><td>Laptop</td><td>6</td></tr>
+          <tr><td class="hl3">NULL</td><td class="hl3">NULL</td><td class="hl3">21</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🔲</div><div class="cs-card-title">CUBE</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Generates ALL possible subset groupings — every combination of the listed columns.</p>
+        <div class="cs-code"><span class="kw">SELECT</span> region, product, <span class="fn">COUNT</span>(order_id)
+<span class="kw">FROM</span> sales
+<span class="kw">GROUP BY CUBE</span> (region, product);</div>
+        <table class="cs-table" style="margin-top:10px"><thead><tr><th>region</th><th>product</th><th>count</th></tr></thead>
+        <tbody>
+          <tr><td>USA</td><td>Laptop</td><td>10</td></tr>
+          <tr><td>UK</td><td>Laptop</td><td>6</td></tr>
+          <tr><td class="hl3">USA</td><td class="hl3">NULL</td><td class="hl3">15</td></tr>
+          <tr><td class="hl3">NULL</td><td class="hl3">Laptop</td><td class="hl3">16</td></tr>
+          <tr><td class="hl3">NULL</td><td class="hl3">NULL</td><td class="hl3">21</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📊</div><div class="cs-card-title">ROLLUP</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Adds subtotals and a grand total. Use COALESCE to replace NULL labels with readable text.</p>
+        <div class="cs-code"><span class="kw">SELECT</span>
+  <span class="fn">COALESCE</span>(region, <span class="str">'All'</span>)  <span class="kw">AS</span> region,
+  <span class="fn">COALESCE</span>(product, <span class="str">'All'</span>) <span class="kw">AS</span> product,
+  <span class="fn">COUNT</span>(order_id) <span class="kw">AS</span> orders
+<span class="kw">FROM</span> sales
+<span class="kw">GROUP BY ROLLUP</span> (region, product);</div>
+        <table class="cs-table" style="margin-top:10px"><thead><tr><th>region</th><th>product</th><th>orders</th></tr></thead>
+        <tbody>
+          <tr><td>USA</td><td>Laptop</td><td>10</td></tr>
+          <tr><td class="hl3">USA</td><td class="hl3">All</td><td class="hl3">15</td></tr>
+          <tr><td class="hl">All</td><td class="hl">All</td><td class="hl">21</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─────── SECTION: CTEs ─────── -->
+  <div class="cs-section-title">📜 Common Table Expressions (CTEs)</div>
+  <div class="cs-grid">
+
+    <div class="cs-card cs-full">
+      <div class="cs-card-header"><div class="cs-card-icon">📜</div><div class="cs-card-title">WITH Clause — Named Temporary Result Sets</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">CTEs are defined at the top of a query with <code>WITH</code> and referenced like tables. They make complex queries readable, debuggable, and reusable within the same query.</p>
+        <div class="cs-grid" style="gap:12px; margin-top:0">
+          <div>
+            <div class="cs-code"><span class="cmt">-- Single CTE: avg profit per product</span>
+<span class="kw">WITH</span> total_product_sales <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> product, <span class="fn">SUM</span>(profit) <span class="kw">AS</span> total_profit
+  <span class="kw">FROM</span>   sales
+  <span class="kw">GROUP BY</span> product
+)
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(total_profit)
+<span class="kw">FROM</span>   total_product_sales;</div>
+          </div>
+          <div>
+            <div class="cs-code"><span class="cmt">-- Chained CTEs — each can reference prior ones</span>
+<span class="kw">WITH</span>
+monthly <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> region,
+    <span class="fn">EXTRACT</span>(<span class="kw">YEAR</span> <span class="kw">FROM</span> order_date) <span class="kw">AS</span> yr,
+    <span class="fn">SUM</span>(amount) <span class="kw">AS</span> revenue
+  <span class="kw">FROM</span> sales <span class="kw">GROUP BY</span> region, yr
+),
+ranked <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> *, <span class="fn">RANK</span>() <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> revenue <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+  <span class="kw">FROM</span>   monthly
+)
+<span class="kw">SELECT</span> region, yr, revenue
+<span class="kw">FROM</span>   ranked <span class="kw">WHERE</span> rnk <= <span class="num">3</span>;</div>
+          </div>
+        </div>
+        <div class="cs-tip" style="margin-top:12px"><strong>CTEs vs Subqueries:</strong> Both achieve the same result but CTEs are named, can be reused within the same query, and are far easier to read and debug. Always prefer CTEs for multi-level nesting.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─────── SECTION: WINDOW FUNCTIONS ─────── -->
+  <div class="cs-section-title">🪟 Window Functions</div>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🏆</div><div class="cs-card-title">Ranking Functions</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Rank rows within a result set. Differ in how they handle ties.</p>
+        <div class="cs-code"><span class="kw">SELECT</span>
+  name, price,
+  <span class="fn">RANK</span>()       <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> rank,
+  <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> dense,
+  <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> row_num
+<span class="kw">FROM</span> product;</div>
+        <table class="cs-table" style="margin-top:10px"><thead><tr><th>name</th><th>RANK</th><th>DENSE_RANK</th><th>ROW_NUMBER</th></tr></thead>
+        <tbody>
+          <tr><td>Jeans</td><td class="hl">1</td><td class="hl">1</td><td class="hl">1</td></tr>
+          <tr><td>Leggings</td><td>2</td><td>2</td><td>2</td></tr>
+          <tr><td>Leggings</td><td>2</td><td>2</td><td class="hl3">3</td></tr>
+          <tr><td>Sneakers</td><td class="hl3">4</td><td>3</td><td>4</td></tr>
+        </tbody></table>
+        <div class="cs-tip"><strong>RANK</strong> leaves gaps after ties. <strong>DENSE_RANK</strong> doesn't. <strong>ROW_NUMBER</strong> always unique.</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📈</div><div class="cs-card-title">Running Total &amp; Moving Average</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Cumulative sums and smoothed averages for time-series trend analysis.</p>
+        <div class="cs-code"><span class="cmt">-- Running total</span>
+<span class="kw">SELECT</span> date, amount,
+  <span class="fn">SUM</span>(amount) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> date)
+  <span class="kw">AS</span> running_total
+<span class="kw">FROM</span> sales;
+
+<span class="cmt">-- 3-row moving average (current + 2 preceding)</span>
+<span class="kw">SELECT</span> date, price,
+  <span class="fn">AVG</span>(price) <span class="kw">OVER</span>(
+    <span class="kw">ORDER BY</span> date
+    <span class="kw">ROWS BETWEEN</span> <span class="num">2</span> <span class="kw">PRECEDING</span>
+             <span class="kw">AND CURRENT ROW</span>
+  ) <span class="kw">AS</span> moving_avg
+<span class="kw">FROM</span> stock_prices;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">↕️</div><div class="cs-card-title">LAG &amp; LEAD — Period Comparisons</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Access the previous (LAG) or next (LEAD) row's value. Essential for YoY, MoM, and delta calculations.</p>
+        <div class="cs-code"><span class="cmt">-- Year-over-year revenue change</span>
+<span class="kw">SELECT</span>
+  year,
+  revenue,
+  <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> year)
+    <span class="kw">AS</span> prev_year,
+  revenue
+    - <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> year)
+    <span class="kw">AS</span> yoy_change
+<span class="kw">FROM</span> yearly_metrics
+<span class="kw">ORDER BY</span> year;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📊</div><div class="cs-card-title">Percent of Total (PARTITION BY)</div><div class="cs-card-badge">ADVANCED</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">Calculate what percentage each row contributes to its group total — without GROUP BY collapsing rows.</p>
+        <div class="cs-code"><span class="cmt">-- Each product's % share of brand profit</span>
+<span class="kw">SELECT</span>
+  product, brand, profit,
+  <span class="fn">ROUND</span>(
+    <span class="num">100.0</span> * profit
+    / <span class="fn">SUM</span>(profit) <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> brand),
+  <span class="num">2</span>) <span class="kw">AS</span> pct_of_brand
+<span class="kw">FROM</span> sales;</div>
+        <table class="cs-table" style="margin-top:10px"><thead><tr><th>product</th><th>brand</th><th>profit</th><th>pct_of_brand</th></tr></thead>
+        <tbody>
+          <tr><td>Knife</td><td>Culina</td><td>1000</td><td class="hl3">25%</td></tr>
+          <tr><td>Pot</td><td>Culina</td><td>3000</td><td class="hl3">75%</td></tr>
+          <tr><td>Doll</td><td>Toyze</td><td>2000</td><td class="hl3">40%</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─────── SECTION: QUICK REF ─────── -->
+  <div class="cs-section-title">⚡ Quick Reference</div>
+  <div class="cs-grid">
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">📝</div><div class="cs-card-title">INSERT / UPDATE / DELETE</div><div class="cs-card-badge">REFERENCE</div></div>
+      <div class="cs-card-body">
+        <div class="cs-code"><span class="cmt">-- Insert rows</span>
+<span class="kw">INSERT INTO</span> category <span class="kw">VALUES</span>
+  (<span class="num">1</span>, <span class="str">'Home and Kitchen'</span>),
+  (<span class="num">2</span>, <span class="str">'Clothing'</span>);
+
+<span class="cmt">-- Insert specific columns only</span>
+<span class="kw">INSERT INTO</span> category (name)
+<span class="kw">VALUES</span> (<span class="str">'Electronics'</span>);
+
+<span class="cmt">-- Update with condition</span>
+<span class="kw">UPDATE</span> category
+<span class="kw">SET</span> is_active = <span class="kw">true</span>,
+    name = <span class="str">'Office'</span>
+<span class="kw">WHERE</span> name = <span class="str">'Ofice'</span>;
+
+<span class="cmt">-- Delete rows</span>
+<span class="kw">DELETE FROM</span> category
+<span class="kw">WHERE</span> name <span class="kw">IS NULL</span>;</div>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🧩</div><div class="cs-card-title">Full Query Clause Order</div><div class="cs-card-badge">REFERENCE</div></div>
+      <div class="cs-card-body">
+        <p class="cs-desc">SQL clauses must appear in this exact order or you'll get a syntax error.</p>
+        <table class="cs-table"><thead><tr><th>#</th><th>Clause</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">1</td><td>SELECT</td><td>Columns to return</td></tr>
+          <tr><td class="hl">2</td><td>FROM</td><td>Source table(s)</td></tr>
+          <tr><td class="hl">3</td><td>JOIN...ON</td><td>Combine tables</td></tr>
+          <tr><td class="hl">4</td><td>WHERE</td><td>Filter rows (before grouping)</td></tr>
+          <tr><td class="hl">5</td><td>GROUP BY</td><td>Group rows</td></tr>
+          <tr><td class="hl">6</td><td>HAVING</td><td>Filter groups</td></tr>
+          <tr><td class="hl">7</td><td>ORDER BY</td><td>Sort results</td></tr>
+          <tr><td class="hl">8</td><td>LIMIT/FETCH</td><td>Cap row count</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="cs-card">
+      <div class="cs-card-header"><div class="cs-card-icon">🪟</div><div class="cs-card-title">Window Function Anatomy</div><div class="cs-card-badge">REFERENCE</div></div>
+      <div class="cs-card-body">
+        <div class="cs-code"><span class="fn">FUNCTION</span>() <span class="kw">OVER</span> (
+  <span class="kw">PARTITION BY</span> col   <span class="cmt">-- reset per group</span>
+  <span class="kw">ORDER BY</span>     col   <span class="cmt">-- row order</span>
+  <span class="kw">ROWS BETWEEN</span>       <span class="cmt">-- frame size</span>
+    n <span class="kw">PRECEDING</span>
+    <span class="kw">AND CURRENT ROW</span>
+)</div>
+        <table class="cs-table" style="margin-top:10px"><thead><tr><th>Function</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td class="hl2">ROW_NUMBER()</td><td>Unique sequential rank</td></tr>
+          <tr><td class="hl2">RANK()</td><td>Rank with gaps for ties</td></tr>
+          <tr><td class="hl2">DENSE_RANK()</td><td>Rank without gaps</td></tr>
+          <tr><td class="hl2">SUM() OVER</td><td>Running total</td></tr>
+          <tr><td class="hl2">AVG() OVER</td><td>Moving average</td></tr>
+          <tr><td class="hl2">LAG(col, n)</td><td>Value n rows back</td></tr>
+          <tr><td class="hl2">LEAD(col, n)</td><td>Value n rows ahead</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; padding: 40px 0 20px; color: var(--text-dim); font-size: 12px; font-family: 'JetBrains Mono', monospace;">
+    Based on LearnSQL.com SQL for Data Analysis Cheat Sheet &nbsp;·&nbsp; SQLify by Claude
+  </div>
+</div><!-- end cheatSheet -->
+
+<div class="app" id="appView">
+  <div class="sidebar" id="sidebar"></div>
+
+  <div class="main">
+    <div class="content-area" id="contentArea"></div>
+
+    <div class="ai-panel">
+      <div class="ai-panel-header">
+        <div class="ai-avatar">✦</div>
+        <span class="ai-panel-title">Ask the SQL Tutor</span>
+        <span style="margin-left: auto; font-size: 12px; color: var(--text-dim);">Powered by Claude</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg msg-ai">
+          <div class="msg-bubble">👋 Hey! I'm your SQL tutor. Ask me anything about SQL — syntax, concepts, examples, or why something works a certain way. I'm here to help!</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-input" id="chatInput" placeholder="Ask about any SQL concept, e.g. 'What is a JOIN?'" />
+        <button class="btn-send" id="sendBtn" onclick="sendChat()">Ask ✦</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CURRICULUM ────────────────────────────────────────────────────────────────
+const lessons = [
+  {
+    id: 0,
+    section: "Introduction",
+    title: "What is SQL?",
+    subtitle: "Understanding SQL, databases, and why they matter",
+    tag: "LESSON 01 · INTRO",
+    level: "BEGINNER",
+    content: `
+      <p><strong>SQL</strong> (Structured Query Language) is the standard language for interacting with relational databases. Think of SQL as a way to <em>talk</em> to a database — to ask it questions, add data, update records, and remove things you don't need.</p>
+      <p>SQL is a <strong>declarative language</strong>: you tell the database <em>what</em> you want, not <em>how</em> to get it. This makes it remarkably readable, even for beginners.</p>
+      <h3>🏗 How SQL Works — Verbs, Subjects & Conditions</h3>
+      <p>Every SQL statement has three building blocks:</p>
+      <div class="table-viz">
+        <div class="table-viz-header">🔧 SQL Statement Structure</div>
+        <table class="db-table"><thead><tr><th>Part</th><th>Role</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Verb</strong></td><td>The action you want</td><td>SELECT, INSERT, UPDATE, DELETE</td></tr>
+          <tr><td><strong>Subject</strong></td><td>The database object</td><td>A table like <em>employees</em></td></tr>
+          <tr><td><strong>Condition</strong></td><td>Filters the data</td><td>WHERE salary > 50000</td></tr>
+        </tbody></table>
+      </div>
+      <h3>📦 What is a Relational Database?</h3>
+      <p>A relational database stores data in <strong>tables</strong> — just like spreadsheets, with rows and columns. The "relational" part means tables can be <em>linked together</em> using shared keys.</p>
+      <div class="table-viz">
+        <div class="table-viz-header">🗂 Table: employees — each row is one person</div>
+        <table class="db-table">
+          <thead><tr><th>employee_id</th><th>first_name</th><th>last_name</th><th>department_id</th><th>salary</th></tr></thead>
+          <tbody>
+            <tr><td>100</td><td>Steven</td><td>King</td><td>90</td><td>24000</td></tr>
+            <tr><td>101</td><td>Neena</td><td>Kochhar</td><td>90</td><td>17000</td></tr>
+            <tr><td>102</td><td>Lex</td><td>De Haan</td><td>90</td><td>17000</td></tr>
+            <tr><td>103</td><td>Alexander</td><td>Hunold</td><td>60</td><td>9000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>💬 SQL Syntax Rules</h3>
+      <p>A few basics to remember as you write queries:</p>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">Key Rules</div>
+        • SQL keywords like <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code> are case-insensitive — but writing them in UPPERCASE is the standard convention.<br>
+        • Statements end with a semicolon <code>;</code><br>
+        • Single-line comments start with <code>--</code><br>
+        • Multi-line comments use <code>/* ... */</code></div>
+      </div>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>First SQL Statement</div>
+        <div class="sql-code"><span class="cmt">-- This retrieves the first_name of employees hired in 1999</span>
+<span class="kw">SELECT</span> first_name
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  hire_year = <span class="num">1999</span>;</div>
+      </div>
+      <h3>🌍 Popular SQL Dialects</h3>
+      <p>SQL has a core standard (ANSI SQL), but different database systems add their own flavors. The concepts you'll learn here apply to all of them:</p>
+      <div class="table-viz">
+        <div class="table-viz-header">🔀 SQL Dialects</div>
+        <table class="db-table"><thead><tr><th>Dialect</th><th>Used by</th></tr></thead>
+        <tbody>
+          <tr><td>MySQL</td><td>WordPress, many web apps</td></tr>
+          <tr><td>PostgreSQL</td><td>Modern apps, data science</td></tr>
+          <tr><td>SQL Server</td><td>Microsoft / enterprise</td></tr>
+          <tr><td>SQLite</td><td>Mobile apps, local storage</td></tr>
+          <tr><td>Oracle</td><td>Large enterprises, banks</td></tr>
+        </tbody></table>
+      </div>
+    `,
+    exercise: {
+      prompt: "SQL is a _______ language — you tell the database what you want, not how to get it. Type the missing word:",
+      answer: "declarative",
+      hint: "The opposite of 'imperative'. SQL tells the database *what* result you want.",
+      checkFn: (val) => val.toLowerCase().trim().includes('declarative')
+    }
+  },
+  {
+    id: 1,
+    section: "Querying Data",
+    title: "SELECT — Retrieving Data",
+    subtitle: "The most fundamental SQL statement you'll ever write",
+    tag: "LESSON 02 · SELECT",
+    level: "BEGINNER",
+    content: `
+      <p>The <em>SELECT</em> statement retrieves data from one or more tables. It's the workhorse of SQL — you'll use it in almost every query you write.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Full SELECT Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   column1, column2, ...
+<span class="kw">FROM</span>     table_name;</div>
+      </div>
+      <h3>⭐ Select All Columns with *</h3>
+      <p>Use the asterisk <em>*</em> to select every column in the table at once:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Select Everything</div>
+        <div class="sql-code"><span class="kw">SELECT</span> *
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <h3>📋 Select Specific Columns</h3>
+      <p>Usually you only need a few columns. List them separated by commas:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Select Specific Columns</div>
+        <div class="sql-code"><span class="kw">SELECT</span> first_name, last_name, salary
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <h3>🏷 Column Aliases with AS</h3>
+      <p>You can rename a column in the result using the <em>AS</em> keyword. This doesn't change the table — only how the result is labelled:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Column Aliases</div>
+        <div class="sql-code"><span class="kw">SELECT</span> first_name  <span class="kw">AS</span> <span class="str">"First Name"</span>,
+       last_name   <span class="kw">AS</span> <span class="str">"Last Name"</span>,
+       salary      <span class="kw">AS</span> <span class="str">"Annual Salary"</span>
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <h3>🔢 Expressions in SELECT</h3>
+      <p>You can compute values directly inside SELECT:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Computed Columns</div>
+        <div class="sql-code"><span class="kw">SELECT</span> first_name,
+       salary,
+       salary * <span class="num">1.10</span> <span class="kw">AS</span> salary_with_raise   <span class="cmt">-- 10% raise</span>
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">Pro Tip</div>Avoid using <code>SELECT *</code> in production queries — it's slower and can break if table columns change. Always specify exactly the columns you need.</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to get the first_name, last_name, and salary from the employees table. Give the salary column the alias 'monthly_salary'.",
+      answer: "SELECT first_name, last_name, salary AS monthly_salary FROM employees;",
+      hint: "SELECT first_name, last_name, salary AS monthly_salary FROM employees;",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('select') && v.includes('first_name') && v.includes('last_name') && v.includes('salary') && v.includes('from') && v.includes('employees');
+      }
+    }
+  },
+  {
+    id: 2,
+    section: "Querying Data",
+    title: "ORDER BY — Sorting Results",
+    subtitle: "Control the order in which rows are returned",
+    tag: "LESSON 03 · ORDER BY",
+    level: "BEGINNER",
+    content: `
+      <p>By default, a SELECT query returns rows in an unspecified order. The <em>ORDER BY</em> clause lets you sort results by one or more columns — ascending or descending.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   column1, column2
+<span class="kw">FROM</span>     table_name
+<span class="kw">ORDER BY</span> column1 [<span class="kw">ASC</span> | <span class="kw">DESC</span>],
+         column2 [<span class="kw">ASC</span> | <span class="kw">DESC</span>];</div>
+      </div>
+      <div class="callout callout-info">
+        <div class="callout-icon">ℹ️</div>
+        <div><div class="callout-title">ASC vs DESC</div><strong>ASC</strong> (ascending) is the default — smallest to largest, A to Z.<br><strong>DESC</strong> (descending) — largest to smallest, Z to A.</div>
+      </div>
+      <h3>📊 Sorting by One Column</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Sort by Salary — Highest First</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   first_name, last_name, salary
+<span class="kw">FROM</span>     employees
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>🔢 Sorting by Multiple Columns</h3>
+      <p>When you sort by multiple columns, SQL sorts by the first column first, then uses subsequent columns to break ties:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Sort by Department then Salary</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   first_name, last_name, department_id, salary
+<span class="kw">FROM</span>     employees
+<span class="kw">ORDER BY</span> department_id <span class="kw">ASC</span>,
+         salary <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>🔠 Sort by Column Position</h3>
+      <p>You can reference columns by their position number in the SELECT list (1 = first column, 2 = second, etc.):</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Sort by Position</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   first_name, last_name, salary
+<span class="kw">FROM</span>     employees
+<span class="kw">ORDER BY</span> <span class="num">3</span> <span class="kw">DESC</span>;  <span class="cmt">-- 3 = salary column</span></div>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-icon">⚠️</div>
+        <div><div class="callout-title">NULL Values and Sorting</div>NULL values (missing data) sort to the end in ASC order and to the beginning in DESC order. Keep this in mind when sorting columns that may have NULLs.</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to get first_name, last_name, and hire_year from employees, sorted by hire_year from newest to oldest, then by last_name alphabetically.",
+      answer: "SELECT first_name, last_name, hire_year FROM employees ORDER BY hire_year DESC, last_name ASC;",
+      hint: "ORDER BY hire_year DESC, last_name ASC",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('order by') && v.includes('hire_year') && v.includes('desc') && v.includes('last_name');
+      }
+    }
+  },
+  {
+    id: 3,
+    section: "Querying Data",
+    title: "DISTINCT — Removing Duplicates",
+    subtitle: "Return only unique values from a column",
+    tag: "LESSON 04 · DISTINCT",
+    level: "BEGINNER",
+    content: `
+      <p>The <em>DISTINCT</em> operator removes duplicate rows from your result set. It's placed immediately after SELECT and applies to all selected columns together.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT DISTINCT</span> column1, column2
+<span class="kw">FROM</span>            table_name;</div>
+      </div>
+      <h3>🎯 Example — Unique Departments</h3>
+      <p>Without DISTINCT, you'd get one row per employee (with repeated department names). With DISTINCT, you get each unique department only once:</p>
+      <div class="table-viz">
+        <div class="table-viz-header">Without DISTINCT — lots of repeats</div>
+        <table class="db-table"><thead><tr><th>department_id</th></tr></thead>
+        <tbody><tr><td>90</td></tr><tr><td>90</td></tr><tr><td>60</td></tr><tr><td>60</td></tr><tr><td>60</td></tr><tr><td>100</td></tr></tbody></table>
+      </div>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>With DISTINCT</div>
+        <div class="sql-code"><span class="kw">SELECT DISTINCT</span> department_id
+<span class="kw">FROM</span>            employees
+<span class="kw">ORDER BY</span>        department_id;</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 Result — each department once</div>
+        <table class="db-table"><thead><tr><th>department_id</th></tr></thead>
+        <tbody><tr><td class="highlight">60</td></tr><tr><td class="highlight">90</td></tr><tr><td class="highlight">100</td></tr></tbody></table>
+      </div>
+      <h3>🔢 DISTINCT on Multiple Columns</h3>
+      <p>When you use DISTINCT with multiple columns, it removes rows where the <em>combination</em> of all selected columns is duplicate:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Distinct combinations</div>
+        <div class="sql-code"><span class="cmt">-- Unique job_id + department_id combinations</span>
+<span class="kw">SELECT DISTINCT</span> job_id, department_id
+<span class="kw">FROM</span>            employees
+<span class="kw">ORDER BY</span>        job_id, department_id;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">DISTINCT vs GROUP BY</div>Both can give you unique values, but GROUP BY is more powerful — it lets you aggregate (count, sum, etc.) while grouping. DISTINCT is simpler when you just want unique values.</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to get the distinct list of countries from a 'customers' table, sorted alphabetically.",
+      answer: "SELECT DISTINCT country FROM customers ORDER BY country;",
+      hint: "SELECT DISTINCT country FROM customers ORDER BY country;",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('select distinct') && v.includes('country') && v.includes('from') && v.includes('customers');
+      }
+    }
+  },
+  {
+    id: 4,
+    section: "Querying Data",
+    title: "LIMIT & FETCH — Limiting Rows",
+    subtitle: "Return only the first N rows from a result set",
+    tag: "LESSON 05 · LIMIT",
+    level: "BEGINNER",
+    content: `
+      <p>When a table has millions of rows, you rarely need them all. <em>LIMIT</em> (or <em>FETCH</em> in standard SQL) caps how many rows a query returns.</p>
+      <h3>✂️ LIMIT Syntax (MySQL, PostgreSQL, SQLite)</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>LIMIT Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   column1, column2
+<span class="kw">FROM</span>     table_name
+<span class="kw">ORDER BY</span> column1
+<span class="kw">LIMIT</span>    <span class="num">5</span>;</div>
+      </div>
+      <h3>🏆 "Top N" Pattern</h3>
+      <p>The classic use case: combine ORDER BY DESC with LIMIT to get the top N records:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Top 5 Highest Paid Employees</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   first_name, last_name, salary
+<span class="kw">FROM</span>     employees
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>
+<span class="kw">LIMIT</span>    <span class="num">5</span>;</div>
+      </div>
+      <h3>📄 Standard SQL: FETCH NEXT</h3>
+      <p><em>FETCH</em> is the ANSI SQL standard equivalent of LIMIT, used in Oracle, SQL Server 2012+, and PostgreSQL:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>FETCH Syntax (Standard SQL)</div>
+        <div class="sql-code"><span class="kw">SELECT</span>     first_name, last_name, salary
+<span class="kw">FROM</span>       employees
+<span class="kw">ORDER BY</span>   salary <span class="kw">DESC</span>
+<span class="kw">OFFSET</span>     <span class="num">0</span> <span class="kw">ROWS</span>           <span class="cmt">-- skip 0 rows (start from beginning)</span>
+<span class="kw">FETCH NEXT</span> <span class="num">5</span> <span class="kw">ROWS ONLY</span>;    <span class="cmt">-- return 5 rows</span></div>
+      </div>
+      <h3>📃 Pagination with OFFSET</h3>
+      <p>Use OFFSET to skip rows — great for pagination ("page 2 of results"):</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Page 2: rows 6–10</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   first_name, last_name, salary
+<span class="kw">FROM</span>     employees
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>
+<span class="kw">LIMIT</span>    <span class="num">5</span>
+<span class="kw">OFFSET</span>   <span class="num">5</span>;   <span class="cmt">-- skip first 5 rows</span></div>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-icon">⚠️</div>
+        <div><div class="callout-title">Always pair LIMIT with ORDER BY!</div>Without ORDER BY, the database picks rows in an unpredictable order. Your "top 5" could be random every time you run the query.</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to get the 3 cheapest products (name and price) from a 'products' table.",
+      answer: "SELECT name, price FROM products ORDER BY price ASC LIMIT 3;",
+      hint: "ORDER BY price ASC to get cheapest first, then LIMIT 3.",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('from products') && v.includes('order by') && v.includes('price') && v.includes('limit 3');
+      }
+    }
+  },
+  {
+    id: 5,
+    section: "Filtering Data",
+    title: "WHERE Clause — Filtering Rows",
+    subtitle: "Return only the rows that match your condition",
+    tag: "LESSON 06 · WHERE",
+    level: "BEGINNER",
+    content: `
+      <p>The <em>WHERE</em> clause filters rows <em>before</em> they are returned. SQL evaluates the condition for each row — if it's true, the row is included; if false, it's excluded.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  column1, column2
+<span class="kw">FROM</span>    table_name
+<span class="kw">WHERE</span>   condition;</div>
+      </div>
+      <h3>🔢 Comparison Operators</h3>
+      <div class="table-viz">
+        <div class="table-viz-header">🔧 All Comparison Operators</div>
+        <table class="db-table"><thead><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>=</td><td>Equal to</td><td>salary = 9000</td></tr>
+          <tr><td>!= or &lt;&gt;</td><td>Not equal to</td><td>department_id != 90</td></tr>
+          <tr><td>&gt;</td><td>Greater than</td><td>salary > 10000</td></tr>
+          <tr><td>&lt;</td><td>Less than</td><td>salary < 5000</td></tr>
+          <tr><td>&gt;=</td><td>Greater or equal</td><td>salary >= 9000</td></tr>
+          <tr><td>&lt;=</td><td>Less or equal</td><td>salary <= 12000</td></tr>
+        </tbody></table>
+      </div>
+      <h3>🤝 AND and OR Operators</h3>
+      <p><em>AND</em> requires <strong>both</strong> conditions to be true. <em>OR</em> requires <strong>at least one</strong> to be true:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>AND / OR Examples</div>
+        <div class="sql-code"><span class="cmt">-- Employees in dept 90 AND earning more than 15000</span>
+<span class="kw">SELECT</span> first_name, salary, department_id
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  department_id = <span class="num">90</span>
+  <span class="kw">AND</span>  salary > <span class="num">15000</span>;
+
+<span class="cmt">-- Employees in dept 90 OR dept 60</span>
+<span class="kw">SELECT</span> first_name, salary, department_id
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  department_id = <span class="num">90</span>
+  <span class="kw">OR</span>   department_id = <span class="num">60</span>;</div>
+      </div>
+      <h3>🚫 NOT Operator</h3>
+      <p><em>NOT</em> negates a condition — it flips true to false and false to true:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>NOT Example</div>
+        <div class="sql-code"><span class="cmt">-- All employees NOT in department 90</span>
+<span class="kw">SELECT</span> first_name, department_id
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  <span class="kw">NOT</span> department_id = <span class="num">90</span>;</div>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-icon">⚠️</div>
+        <div><div class="callout-title">Quote text values, not numbers!</div><code>WHERE department_id = 90</code> ✅ (number, no quotes)<br><code>WHERE first_name = 'Steven'</code> ✅ (text, needs single quotes)<br><code>WHERE first_name = Steven</code> ❌ (SQL thinks Steven is a column name!)</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to find all employees whose salary is between 10000 and 20000 (use >= and <=, not BETWEEN). Return their first_name, last_name, and salary.",
+      answer: "SELECT first_name, last_name, salary FROM employees WHERE salary >= 10000 AND salary <= 20000;",
+      hint: "Use AND to combine two conditions: salary >= 10000 AND salary <= 20000",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('from employees') && v.includes('where') && v.includes('salary') && v.includes('and');
+      }
+    }
+  },
+  {
+    id: 6,
+    section: "Filtering Data",
+    title: "BETWEEN, IN, LIKE & IS NULL",
+    subtitle: "Powerful filtering operators for ranges, lists and patterns",
+    tag: "LESSON 07 · OPERATORS",
+    level: "BEGINNER",
+    content: `
+      <p>SQL provides several handy operators that make filtering much more expressive than basic comparisons alone.</p>
+      <h3>📏 BETWEEN — Range Filtering</h3>
+      <p><em>BETWEEN</em> checks if a value falls within a range, <strong>inclusive</strong> on both ends. It's shorthand for <code>>= AND <=</code>:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>BETWEEN</div>
+        <div class="sql-code"><span class="cmt">-- Employees earning between 9000 and 17000 (inclusive)</span>
+<span class="kw">SELECT</span> first_name, salary
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  salary <span class="kw">BETWEEN</span> <span class="num">9000</span> <span class="kw">AND</span> <span class="num">17000</span>;</div>
+      </div>
+      <h3>📋 IN — Match a List of Values</h3>
+      <p><em>IN</em> returns rows where a value matches <em>any</em> item in a list. Far cleaner than writing multiple OR conditions:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>IN Operator</div>
+        <div class="sql-code"><span class="cmt">-- Employees in dept 90, 60, or 100</span>
+<span class="kw">SELECT</span> first_name, department_id
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  department_id <span class="kw">IN</span> (<span class="num">90</span>, <span class="num">60</span>, <span class="num">100</span>);
+
+<span class="cmt">-- The above is equivalent to:</span>
+<span class="cmt">-- WHERE department_id = 90 OR department_id = 60 OR department_id = 100</span></div>
+      </div>
+      <h3>🔍 LIKE — Pattern Matching</h3>
+      <p><em>LIKE</em> searches for a pattern in text. Use <em>%</em> to match any sequence of characters, and <em>_</em> to match exactly one character:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>LIKE Patterns</div>
+        <div class="sql-code"><span class="cmt">-- Names starting with 'S'</span>
+<span class="kw">SELECT</span> first_name <span class="kw">FROM</span> employees <span class="kw">WHERE</span> first_name <span class="kw">LIKE</span> <span class="str">'S%'</span>;
+
+<span class="cmt">-- Names ending with 'en'</span>
+<span class="kw">SELECT</span> first_name <span class="kw">FROM</span> employees <span class="kw">WHERE</span> first_name <span class="kw">LIKE</span> <span class="str">'%en'</span>;
+
+<span class="cmt">-- Names with exactly 4 characters</span>
+<span class="kw">SELECT</span> first_name <span class="kw">FROM</span> employees <span class="kw">WHERE</span> first_name <span class="kw">LIKE</span> <span class="str">'____'</span>;</div>
+      </div>
+      <h3>❓ IS NULL — Checking for Missing Data</h3>
+      <p>NULL means "unknown" or "missing" — not zero, not an empty string. You cannot use = to check for NULL; you must use <em>IS NULL</em> or <em>IS NOT NULL</em>:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>IS NULL / IS NOT NULL</div>
+        <div class="sql-code"><span class="cmt">-- Employees with no manager (manager_id is NULL)</span>
+<span class="kw">SELECT</span> first_name, manager_id
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  manager_id <span class="kw">IS NULL</span>;
+
+<span class="cmt">-- Employees who DO have a manager</span>
+<span class="kw">SELECT</span> first_name, manager_id
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  manager_id <span class="kw">IS NOT NULL</span>;</div>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-icon">⚠️</div>
+        <div><div class="callout-title">NULL ≠ Zero</div><code>WHERE salary = NULL</code> ❌ — will never match anything!<br><code>WHERE salary IS NULL</code> ✅ — correct way to check for NULL.</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to find all employees whose first_name starts with 'A' and whose salary is NOT between 5000 and 10000.",
+      answer: "SELECT first_name, salary FROM employees WHERE first_name LIKE 'A%' AND salary NOT BETWEEN 5000 AND 10000;",
+      hint: "Combine LIKE 'A%' with NOT BETWEEN 5000 AND 10000 using AND.",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('like') && v.includes("'a%'") && (v.includes('not between') || (v.includes('not') && v.includes('between')));
+      }
+    }
+  },
+  {
+    id: 7,
+    section: "Aggregate Functions",
+    title: "AVG, COUNT, SUM, MIN, MAX",
+    subtitle: "Calculate statistics across multiple rows",
+    tag: "LESSON 08 · AGGREGATES",
+    level: "INTERMEDIATE",
+    content: `
+      <p>Aggregate functions perform a calculation on a set of rows and return a <strong>single value</strong>. They're the foundation of data analysis in SQL.</p>
+      <div class="table-viz">
+        <div class="table-viz-header">🔢 The Five Core Aggregate Functions</div>
+        <table class="db-table"><thead><tr><th>Function</th><th>What it returns</th></tr></thead>
+        <tbody>
+          <tr><td><span class="fn">AVG(column)</span></td><td>Average of non-NULL values</td></tr>
+          <tr><td><span class="fn">COUNT(*)</span></td><td>Total number of rows</td></tr>
+          <tr><td><span class="fn">COUNT(column)</span></td><td>Rows where column is NOT NULL</td></tr>
+          <tr><td><span class="fn">SUM(column)</span></td><td>Sum of all non-NULL values</td></tr>
+          <tr><td><span class="fn">MAX(column)</span></td><td>Largest value in the column</td></tr>
+          <tr><td><span class="fn">MIN(column)</span></td><td>Smallest value in the column</td></tr>
+        </tbody></table>
+      </div>
+      <h3>📊 Examples</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Aggregate Examples</div>
+        <div class="sql-code"><span class="cmt">-- Average salary across all employees</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary
+<span class="kw">FROM</span>   employees;
+
+<span class="cmt">-- Total number of employees</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_employees
+<span class="kw">FROM</span>   employees;
+
+<span class="cmt">-- Total payroll cost</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(salary) <span class="kw">AS</span> total_payroll
+<span class="kw">FROM</span>   employees;
+
+<span class="cmt">-- Salary range</span>
+<span class="kw">SELECT</span> <span class="fn">MIN</span>(salary) <span class="kw">AS</span> lowest,
+       <span class="fn">MAX</span>(salary) <span class="kw">AS</span> highest
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <h3>🎯 Using WHERE with Aggregates</h3>
+      <p>Aggregate functions respect WHERE filters — they only calculate over the rows that pass the condition:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Filtered Aggregate</div>
+        <div class="sql-code"><span class="cmt">-- Average salary in department 90 only</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(salary) <span class="kw">AS</span> dept90_avg
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  department_id = <span class="num">90</span>;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">COUNT(*) vs COUNT(column)</div><code>COUNT(*)</code> counts ALL rows including NULLs.<br><code>COUNT(salary)</code> counts only rows where salary is NOT NULL. This distinction matters when a column has missing data.</div>
+      </div>
+      <h3>🔄 DISTINCT with Aggregates</h3>
+      <p>Combine DISTINCT with aggregate functions to count or sum only unique values:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Count Distinct</div>
+        <div class="sql-code"><span class="cmt">-- How many UNIQUE departments have employees?</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> department_id) <span class="kw">AS</span> num_departments
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a single query that returns the total number of employees, the average salary, and the highest salary — all in one row with meaningful aliases.",
+      answer: "SELECT COUNT(*) AS total_employees, AVG(salary) AS avg_salary, MAX(salary) AS highest_salary FROM employees;",
+      hint: "You can use multiple aggregate functions in one SELECT. Don't forget AS for aliases.",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('count(*)') && v.includes('avg(salary)') && v.includes('max(salary)') && v.includes('from employees');
+      }
+    }
+  },
+  {
+    id: 8,
+    section: "Aggregate Functions",
+    title: "GROUP BY & HAVING",
+    subtitle: "Aggregate data per group and filter those groups",
+    tag: "LESSON 09 · GROUP BY",
+    level: "INTERMEDIATE",
+    content: `
+      <p><em>GROUP BY</em> divides rows into groups and lets you run aggregate functions <em>per group</em> — like revenue per category, or headcount per department.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>GROUP BY Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   group_column, <span class="fn">AGGREGATE</span>(value_column) <span class="kw">AS</span> alias
+<span class="kw">FROM</span>     table_name
+<span class="kw">WHERE</span>    condition              <span class="cmt">-- optional: filters rows BEFORE grouping</span>
+<span class="kw">GROUP BY</span> group_column
+<span class="kw">ORDER BY</span> alias <span class="kw">DESC</span>;           <span class="cmt">-- optional</span></div>
+      </div>
+      <h3>📊 Example — Headcount Per Department</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>GROUP BY Example</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   department_id,
+         <span class="fn">COUNT</span>(*) <span class="kw">AS</span> headcount,
+         <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary,
+         <span class="fn">SUM</span>(salary) <span class="kw">AS</span> total_payroll
+<span class="kw">FROM</span>     employees
+<span class="kw">GROUP BY</span> department_id
+<span class="kw">ORDER BY</span> headcount <span class="kw">DESC</span>;</div>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-icon">⚠️</div>
+        <div><div class="callout-title">GROUP BY Rule</div>Every column in SELECT that is <em>not</em> an aggregate function <strong>must</strong> appear in GROUP BY. If you SELECT department_id and AVG(salary), you must GROUP BY department_id.</div>
+      </div>
+      <h3>🔎 HAVING — Filtering Groups</h3>
+      <p>WHERE filters individual rows <em>before</em> grouping. <em>HAVING</em> filters <em>groups</em> after aggregation. This is the key difference:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>HAVING Example</div>
+        <div class="sql-code"><span class="cmt">-- Show only departments with avg salary above 10000</span>
+<span class="kw">SELECT</span>   department_id,
+         <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary
+<span class="kw">FROM</span>     employees
+<span class="kw">GROUP BY</span> department_id
+<span class="kw">HAVING</span>   <span class="fn">AVG</span>(salary) > <span class="num">10000</span>
+<span class="kw">ORDER BY</span> avg_salary <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>🧩 Full Clause Order</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Complete Query Order</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   col, <span class="fn">AGG</span>(col) <span class="kw">AS</span> alias    <span class="cmt">-- 1. What to return</span>
+<span class="kw">FROM</span>     table_name              <span class="cmt">-- 2. Source table</span>
+<span class="kw">WHERE</span>    row_condition           <span class="cmt">-- 3. Filter rows FIRST</span>
+<span class="kw">GROUP BY</span> col                    <span class="cmt">-- 4. Then group them</span>
+<span class="kw">HAVING</span>   group_condition        <span class="cmt">-- 5. Filter groups</span>
+<span class="kw">ORDER BY</span> col                    <span class="cmt">-- 6. Sort the output</span>
+<span class="kw">LIMIT</span>    n;                     <span class="cmt">-- 7. Limit row count</span></div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query that shows each department_id and its average salary, but only for departments where the average salary exceeds 12000. Sort by average salary descending.",
+      answer: "SELECT department_id, AVG(salary) AS avg_salary FROM employees GROUP BY department_id HAVING AVG(salary) > 12000 ORDER BY avg_salary DESC;",
+      hint: "GROUP BY department_id, then HAVING AVG(salary) > 12000",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('group by department_id') && v.includes('having') && v.includes('avg(salary)') && v.includes('12000');
+      }
+    }
+  },
+  {
+    id: 9,
+    section: "Joining Tables",
+    title: "INNER JOIN — Matching Rows",
+    subtitle: "Combine rows from two tables where values match",
+    tag: "LESSON 10 · INNER JOIN",
+    level: "INTERMEDIATE",
+    content: `
+      <p>A <em>JOIN</em> combines rows from two or more tables based on a related column — the link between them. <em>INNER JOIN</em> is the most common type: it returns only rows that have a match in <strong>both</strong> tables.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>INNER JOIN Syntax</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  t1.column1, t2.column2
+<span class="kw">FROM</span>    table1 t1
+<span class="kw">INNER JOIN</span> table2 t2
+  <span class="kw">ON</span> t1.shared_key = t2.shared_key;</div>
+      </div>
+      <h3>🔗 How INNER JOIN Works</h3>
+      <p>The <em>employees</em> table has a <code>department_id</code> column. The <em>departments</em> table also has a <code>department_id</code>. By joining on this shared key, we can see the department <em>name</em> next to each employee — not just the number:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Employee + Department Name</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  e.first_name,
+        e.last_name,
+        e.salary,
+        d.department_name
+<span class="kw">FROM</span>    employees e
+<span class="kw">INNER JOIN</span> departments d
+  <span class="kw">ON</span> e.department_id = d.department_id
+<span class="kw">ORDER BY</span> d.department_name;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">Table Aliases Save Typing</div>Notice <code>employees e</code> and <code>departments d</code>? These short aliases let you write <code>e.first_name</code> instead of <code>employees.first_name</code> throughout the query.</div>
+      </div>
+      <h3>🔑 The ON Clause</h3>
+      <p>ON tells SQL how the tables are related. Typically it's a <strong>primary key</strong> in one table matching a <strong>foreign key</strong> in the other:</p>
+      <div class="table-viz">
+        <div class="table-viz-header">🗂 employees.department_id → departments.department_id</div>
+        <table class="db-table"><thead><tr><th>employees</th><th></th><th>departments</th></tr></thead>
+        <tbody>
+          <tr><td>employee_id = 100</td><td>→</td><td>department_id = 90, name = 'Executive'</td></tr>
+          <tr><td>department_id = 90</td><td>matches</td><td>department_id = 90</td></tr>
+        </tbody></table>
+      </div>
+      <h3>📊 JOIN + GROUP BY (Real-World Pattern)</h3>
+      <p>JOINs really shine when combined with aggregates:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Headcount per Department Name</div>
+        <div class="sql-code"><span class="kw">SELECT</span>   d.department_name,
+         <span class="fn">COUNT</span>(e.employee_id) <span class="kw">AS</span> headcount,
+         <span class="fn">AVG</span>(e.salary)        <span class="kw">AS</span> avg_salary
+<span class="kw">FROM</span>     employees e
+<span class="kw">INNER JOIN</span> departments d
+  <span class="kw">ON</span> e.department_id = d.department_id
+<span class="kw">GROUP BY</span> d.department_name
+<span class="kw">ORDER BY</span> headcount <span class="kw">DESC</span>;</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write an INNER JOIN query to show employee first_name, last_name, and their department_name. Use table aliases 'e' and 'd'.",
+      answer: "SELECT e.first_name, e.last_name, d.department_name FROM employees e INNER JOIN departments d ON e.department_id = d.department_id;",
+      hint: "FROM employees e INNER JOIN departments d ON e.department_id = d.department_id",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('inner join') && v.includes('departments') && v.includes('on') && v.includes('department_id');
+      }
+    }
+  },
+  {
+    id: 10,
+    section: "Joining Tables",
+    title: "LEFT, RIGHT & FULL OUTER JOIN",
+    subtitle: "Include rows even when there's no matching data",
+    tag: "LESSON 11 · OUTER JOINS",
+    level: "INTERMEDIATE",
+    content: `
+      <p>INNER JOIN only returns matched rows. <strong>Outer JOINs</strong> also include <em>unmatched</em> rows from one or both tables — filling in NULL where no match exists.</p>
+      <h3>⬅️ LEFT JOIN (LEFT OUTER JOIN)</h3>
+      <p>Returns <strong>all rows from the left table</strong>, plus matching rows from the right. Non-matching right rows appear as NULL:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>LEFT JOIN — all employees, even those without a department</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  e.first_name, d.department_name
+<span class="kw">FROM</span>    employees e
+<span class="kw">LEFT JOIN</span> departments d
+  <span class="kw">ON</span> e.department_id = d.department_id;</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 LEFT JOIN Result — employee with no dept gets NULL</div>
+        <table class="db-table"><thead><tr><th>first_name</th><th>department_name</th></tr></thead>
+        <tbody>
+          <tr><td>Steven</td><td>Executive</td></tr>
+          <tr><td>Alexander</td><td>IT</td></tr>
+          <tr><td>Kimberely</td><td style="color:var(--accent3)">NULL</td></tr>
+        </tbody></table>
+      </div>
+      <h3>➡️ RIGHT JOIN (RIGHT OUTER JOIN)</h3>
+      <p>The mirror of LEFT JOIN — returns <strong>all rows from the right table</strong>, plus matches from the left:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>RIGHT JOIN — all departments, even empty ones</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  e.first_name, d.department_name
+<span class="kw">FROM</span>    employees e
+<span class="kw">RIGHT JOIN</span> departments d
+  <span class="kw">ON</span> e.department_id = d.department_id;</div>
+      </div>
+      <h3>↔️ FULL OUTER JOIN</h3>
+      <p>Returns <strong>all rows from both tables</strong>. Where there's no match on either side, NULL fills the gaps:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>FULL OUTER JOIN</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  e.first_name, d.department_name
+<span class="kw">FROM</span>    employees e
+<span class="kw">FULL OUTER JOIN</span> departments d
+  <span class="kw">ON</span> e.department_id = d.department_id;</div>
+      </div>
+      <h3>🪞 SELF JOIN</h3>
+      <p>A SELF JOIN joins a table to <em>itself</em>. Classic use case: an employees table where each row has a manager_id that references another employee:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>SELF JOIN — Employee + Manager Name</div>
+        <div class="sql-code"><span class="kw">SELECT</span>  e.first_name <span class="kw">AS</span> employee,
+        m.first_name <span class="kw">AS</span> manager
+<span class="kw">FROM</span>    employees e
+<span class="kw">LEFT JOIN</span> employees m    <span class="cmt">-- same table, different alias</span>
+  <span class="kw">ON</span> e.manager_id = m.employee_id;</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a LEFT JOIN to show all departments and the count of employees in each (including departments with zero employees). Use a 'departments' and 'employees' table.",
+      answer: "SELECT d.department_name, COUNT(e.employee_id) AS headcount FROM departments d LEFT JOIN employees e ON d.department_id = e.department_id GROUP BY d.department_name;",
+      hint: "Start with FROM departments d LEFT JOIN employees e. Use COUNT(e.employee_id) — this counts NULL as 0 for empty departments.",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('left join') && v.includes('departments') && v.includes('employees') && v.includes('group by');
+      }
+    }
+  },
+  {
+    id: 11,
+    section: "Joining Tables",
+    title: "UNION, INTERSECT & EXCEPT",
+    subtitle: "Combine result sets from multiple SELECT queries",
+    tag: "LESSON 12 · SET OPS",
+    level: "INTERMEDIATE",
+    content: `
+      <p>Set operators combine the results of two or more SELECT queries <em>vertically</em> (stacking rows) — unlike JOINs which combine columns horizontally.</p>
+      <div class="callout callout-info">
+        <div class="callout-icon">ℹ️</div>
+        <div><div class="callout-title">Rule: Both queries must have the same columns</div>The number of columns and their data types must match across both SELECT statements.</div>
+      </div>
+      <h3>🔗 UNION — Combine and Remove Duplicates</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>UNION</div>
+        <div class="sql-code"><span class="cmt">-- All locations from either table, no duplicates</span>
+<span class="kw">SELECT</span> city <span class="kw">FROM</span> employees
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> city <span class="kw">FROM</span> customers;</div>
+      </div>
+      <h3>🔗🔗 UNION ALL — Keep All Rows Including Duplicates</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>UNION ALL — faster, keeps duplicates</div>
+        <div class="sql-code"><span class="kw">SELECT</span> first_name, salary <span class="kw">FROM</span> employees
+<span class="kw">UNION ALL</span>
+<span class="kw">SELECT</span> first_name, salary <span class="kw">FROM</span> contractors;</div>
+      </div>
+      <h3>∩ INTERSECT — Only Rows in Both</h3>
+      <p><em>INTERSECT</em> returns only rows that appear in <strong>both</strong> result sets:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>INTERSECT</div>
+        <div class="sql-code"><span class="cmt">-- Cities that appear in BOTH employees and customers</span>
+<span class="kw">SELECT</span> city <span class="kw">FROM</span> employees
+<span class="kw">INTERSECT</span>
+<span class="kw">SELECT</span> city <span class="kw">FROM</span> customers;</div>
+      </div>
+      <h3>➖ EXCEPT (MINUS) — Rows in First but NOT Second</h3>
+      <p><em>EXCEPT</em> (called MINUS in Oracle) returns rows from the first query that do <em>not</em> appear in the second:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>EXCEPT</div>
+        <div class="sql-code"><span class="cmt">-- Cities in employees but NOT in customers</span>
+<span class="kw">SELECT</span> city <span class="kw">FROM</span> employees
+<span class="kw">EXCEPT</span>
+<span class="kw">SELECT</span> city <span class="kw">FROM</span> customers;</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 Visual Comparison</div>
+        <table class="db-table"><thead><tr><th>Operator</th><th>Returns</th><th>Duplicates</th></tr></thead>
+        <tbody>
+          <tr><td>UNION</td><td>All rows from both</td><td>Removed</td></tr>
+          <tr><td>UNION ALL</td><td>All rows from both</td><td>Kept</td></tr>
+          <tr><td>INTERSECT</td><td>Only rows in both</td><td>Removed</td></tr>
+          <tr><td>EXCEPT/MINUS</td><td>Only in first, not second</td><td>Removed</td></tr>
+        </tbody></table>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query using UNION to combine first_name from 'employees' and first_name from 'customers' into one list (no duplicates).",
+      answer: "SELECT first_name FROM employees UNION SELECT first_name FROM customers;",
+      hint: "SELECT first_name FROM employees UNION SELECT first_name FROM customers;",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('union') && v.includes('from employees') && v.includes('from customers') && v.includes('first_name');
+      }
+    }
+  },
+  {
+    id: 12,
+    section: "Conditional Expressions",
+    title: "CASE, COALESCE & NULLIF",
+    subtitle: "Add conditional logic and handle NULL gracefully",
+    tag: "LESSON 13 · CONDITIONALS",
+    level: "INTERMEDIATE",
+    content: `
+      <p>SQL has powerful expressions for adding <strong>if/else logic</strong> and handling NULL values gracefully right inside your queries.</p>
+      <h3>🔀 CASE Expression — If/Else in SQL</h3>
+      <p>CASE works like an if-else statement. There are two forms:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Searched CASE (most flexible)</div>
+        <div class="sql-code"><span class="kw">SELECT</span> first_name,
+       salary,
+       <span class="kw">CASE</span>
+         <span class="kw">WHEN</span> salary >= <span class="num">20000</span> <span class="kw">THEN</span> <span class="str">'Executive'</span>
+         <span class="kw">WHEN</span> salary >= <span class="num">10000</span> <span class="kw">THEN</span> <span class="str">'Senior'</span>
+         <span class="kw">WHEN</span> salary >= <span class="num">5000</span>  <span class="kw">THEN</span> <span class="str">'Mid-level'</span>
+         <span class="kw">ELSE</span>                       <span class="str">'Junior'</span>
+       <span class="kw">END</span> <span class="kw">AS</span> salary_band
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 Result</div>
+        <table class="db-table"><thead><tr><th>first_name</th><th>salary</th><th>salary_band</th></tr></thead>
+        <tbody>
+          <tr><td>Steven</td><td>24000</td><td class="highlight">Executive</td></tr>
+          <tr><td>Neena</td><td>17000</td><td class="highlight">Senior</td></tr>
+          <tr><td>Alexander</td><td>9000</td><td class="highlight">Mid-level</td></tr>
+        </tbody></table>
+      </div>
+      <h3>🛡 COALESCE — Handle NULL Values</h3>
+      <p><em>COALESCE</em> takes multiple arguments and returns the <strong>first non-NULL value</strong>. Perfect for providing fallback values:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>COALESCE — replace NULL with a default</div>
+        <div class="sql-code"><span class="cmt">-- Show bonus or 0 if no bonus</span>
+<span class="kw">SELECT</span> first_name,
+       salary,
+       <span class="fn">COALESCE</span>(bonus, <span class="num">0</span>) <span class="kw">AS</span> bonus,
+       salary + <span class="fn">COALESCE</span>(bonus, <span class="num">0</span>) <span class="kw">AS</span> total_compensation
+<span class="kw">FROM</span>   employees;</div>
+      </div>
+      <p>Without COALESCE, <code>salary + NULL</code> would result in NULL — which is almost never what you want!</p>
+      <h3>⚖️ NULLIF — Return NULL if Values Match</h3>
+      <p><em>NULLIF(a, b)</em> returns NULL if a equals b, otherwise returns a. Useful to avoid division-by-zero errors:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>NULLIF — avoid division by zero</div>
+        <div class="sql-code"><span class="cmt">-- Safe division: if denominator is 0, return NULL instead of error</span>
+<span class="kw">SELECT</span> numerator / <span class="fn">NULLIF</span>(denominator, <span class="num">0</span>) <span class="kw">AS</span> result
+<span class="kw">FROM</span>   calculations;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">COALESCE Shortcut</div>COALESCE is actually shorthand for a CASE expression:<br><code>COALESCE(a, b)</code> ≡ <code>CASE WHEN a IS NOT NULL THEN a ELSE b END</code><br>But COALESCE is much cleaner!</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query that returns employee first_name, salary, and a new column 'grade'. Use CASE: salary >= 15000 → 'A', salary >= 8000 → 'B', else → 'C'.",
+      answer: "SELECT first_name, salary, CASE WHEN salary >= 15000 THEN 'A' WHEN salary >= 8000 THEN 'B' ELSE 'C' END AS grade FROM employees;",
+      hint: "Use CASE WHEN salary >= 15000 THEN 'A' WHEN salary >= 8000 THEN 'B' ELSE 'C' END AS grade",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('case') && v.includes('when') && v.includes('then') && v.includes('else') && v.includes('end') && v.includes('from employees');
+      }
+    }
+  },
+  {
+    id: 13,
+    section: "Subqueries",
+    title: "Subqueries — Queries Inside Queries",
+    subtitle: "Use the result of one query inside another",
+    tag: "LESSON 14 · SUBQUERIES",
+    level: "ADVANCED",
+    content: `
+      <p>A <strong>subquery</strong> (also called an inner query or nested query) is a SELECT statement embedded inside another SQL statement. The inner query runs first, and its result is used by the outer query.</p>
+      <h3>📍 Subquery in WHERE with IN</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Subquery in WHERE</div>
+        <div class="sql-code"><span class="cmt">-- Find employees in departments located in 'Seattle'</span>
+<span class="kw">SELECT</span> first_name, last_name
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  department_id <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> department_id       <span class="cmt">-- inner query runs FIRST</span>
+    <span class="kw">FROM</span>   departments
+    <span class="kw">WHERE</span>  location = <span class="str">'Seattle'</span>
+);  <span class="cmt">-- outer query uses the result list</span></div>
+      </div>
+      <h3>📊 Subquery with Comparison Operators</h3>
+      <p>When a subquery returns exactly one value, you can compare to it directly:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Above-Average Salary</div>
+        <div class="sql-code"><span class="cmt">-- Employees earning more than the company average</span>
+<span class="kw">SELECT</span> first_name, salary
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  salary > (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(salary)
+    <span class="kw">FROM</span>   employees
+)
+<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>🔄 Correlated Subquery</h3>
+      <p>A <strong>correlated subquery</strong> references a column from the <em>outer</em> query. It executes <em>once per row</em> of the outer query — very powerful but can be slow on large tables:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Correlated Subquery — above dept average</div>
+        <div class="sql-code"><span class="cmt">-- Employees earning more than their OWN department's average</span>
+<span class="kw">SELECT</span> first_name, department_id, salary
+<span class="kw">FROM</span>   employees e1
+<span class="kw">WHERE</span>  salary > (
+    <span class="kw">SELECT</span> <span class="fn">AVG</span>(salary)
+    <span class="kw">FROM</span>   employees e2
+    <span class="kw">WHERE</span>  e2.department_id = e1.department_id  <span class="cmt">-- references outer row!</span>
+)
+<span class="kw">ORDER BY</span> department_id;</div>
+      </div>
+      <h3>📁 Subquery in FROM (Derived Table)</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Derived Table — must have an alias</div>
+        <div class="sql-code"><span class="kw">SELECT</span> dept_stats.department_id, dept_stats.avg_salary
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span>   department_id, <span class="fn">AVG</span>(salary) <span class="kw">AS</span> avg_salary
+    <span class="kw">FROM</span>     employees
+    <span class="kw">GROUP BY</span> department_id
+) <span class="kw">AS</span> dept_stats               <span class="cmt">-- alias is REQUIRED for derived tables</span>
+<span class="kw">WHERE</span> dept_stats.avg_salary > <span class="num">12000</span>;</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query using a subquery to find the first_name and salary of employees who earn more than the average salary of ALL employees.",
+      answer: "SELECT first_name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees) ORDER BY salary DESC;",
+      hint: "WHERE salary > (SELECT AVG(salary) FROM employees)",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('where') && v.includes('select avg(salary)') && v.includes('from employees');
+      }
+    }
+  },
+  {
+    id: 14,
+    section: "Subqueries",
+    title: "EXISTS, ALL & ANY",
+    subtitle: "Advanced subquery operators for existence checks and comparisons",
+    tag: "LESSON 15 · EXISTS / ALL / ANY",
+    level: "ADVANCED",
+    content: `
+      <p>These three operators extend subquery power further — letting you check for existence, compare against entire sets of values, and more.</p>
+      <h3>✅ EXISTS — Does Any Row Match?</h3>
+      <p><em>EXISTS</em> returns true if the subquery returns <em>at least one row</em>. It's extremely fast because it stops as soon as the first match is found:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>EXISTS — Employees who have dependents</div>
+        <div class="sql-code"><span class="kw">SELECT</span> first_name, last_name
+<span class="kw">FROM</span>   employees e
+<span class="kw">WHERE</span>  <span class="kw">EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span>                    <span class="cmt">-- SELECT 1 is a convention (we just need existence)</span>
+    <span class="kw">FROM</span>   dependents d
+    <span class="kw">WHERE</span>  d.employee_id = e.employee_id
+);</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">NOT EXISTS</div>Negate EXISTS with NOT: <code>WHERE NOT EXISTS (...)</code> — returns employees who have <em>no</em> dependents. Very common pattern!</div>
+      </div>
+      <h3>🔢 ALL — Compare Against Every Value</h3>
+      <p><em>ALL</em> requires the condition to be true for <strong>every value</strong> returned by the subquery:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>ALL — Higher than EVERY salary in dept 90</div>
+        <div class="sql-code"><span class="cmt">-- Employees earning MORE than EVERYONE in dept 90</span>
+<span class="kw">SELECT</span> first_name, salary
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  salary > <span class="kw">ALL</span> (
+    <span class="kw">SELECT</span> salary
+    <span class="kw">FROM</span>   employees
+    <span class="kw">WHERE</span>  department_id = <span class="num">90</span>
+);
+<span class="cmt">-- Same as: WHERE salary > MAX(salary in dept 90)</span></div>
+      </div>
+      <h3>🎯 ANY — Compare Against At Least One Value</h3>
+      <p><em>ANY</em> (also called SOME) requires the condition to be true for <strong>at least one</strong> value in the subquery:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>ANY — Higher than at least one salary in dept 90</div>
+        <div class="sql-code"><span class="cmt">-- Employees earning more than at least ONE person in dept 90</span>
+<span class="kw">SELECT</span> first_name, salary
+<span class="kw">FROM</span>   employees
+<span class="kw">WHERE</span>  salary > <span class="kw">ANY</span> (
+    <span class="kw">SELECT</span> salary
+    <span class="kw">FROM</span>   employees
+    <span class="kw">WHERE</span>  department_id = <span class="num">90</span>
+);
+<span class="cmt">-- Same as: WHERE salary > MIN(salary in dept 90)</span></div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 Operator Comparison</div>
+        <table class="db-table"><thead><tr><th>Operator</th><th>True when...</th><th>Equivalent to</th></tr></thead>
+        <tbody>
+          <tr><td>= ANY</td><td>Matches at least one</td><td>IN (...)</td></tr>
+          <tr><td>> ALL</td><td>Greater than all values</td><td>> MAX(...)</td></tr>
+          <tr><td>> ANY</td><td>Greater than at least one</td><td>> MIN(...)</td></tr>
+          <tr><td>EXISTS</td><td>Subquery has rows</td><td>—</td></tr>
+        </tbody></table>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">🎓</div>
+        <div><div class="callout-title">You've completed the full SQLify curriculum!</div>You now know SQL from scratch through advanced subqueries — covering SELECT, filtering, sorting, grouping, all JOIN types, set operators, conditional logic, and subqueries with EXISTS/ALL/ANY. These are real, professional SQL skills. 🚀</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query using NOT EXISTS to find employees who have NO dependents. (Imagine a 'dependents' table with an employee_id column.)",
+      answer: "SELECT first_name, last_name FROM employees e WHERE NOT EXISTS (SELECT 1 FROM dependents d WHERE d.employee_id = e.employee_id);",
+      hint: "WHERE NOT EXISTS (SELECT 1 FROM dependents d WHERE d.employee_id = e.employee_id)",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('not exists') && v.includes('from dependents') && v.includes('employee_id');
+      }
+    }
+  }
+  ,
+  {
+    id: 15,
+    section: "Data Analysis",
+    title: "Date & Time Analysis",
+    subtitle: "Filter, extract and group data by time periods",
+    tag: "LESSON 16 · DATE & TIME",
+    level: "INTERMEDIATE",
+    content: `
+      <p>Dates and times are the backbone of data analysis. Almost every dataset has timestamps, and knowing how to slice, filter, and group by time is essential for spotting trends, periods, and anomalies.</p>
+      <h3>🗓 The Three Time Types</h3>
+      <div class="table-viz">
+        <div class="table-viz-header">📅 SQL Time Types</div>
+        <table class="db-table"><thead><tr><th>Type</th><th>Example</th><th>Use for</th></tr></thead>
+        <tbody>
+          <tr><td><em>DATE</em></td><td>2024-03-15</td><td>Day-level data (orders, events)</td></tr>
+          <tr><td><em>TIME</em></td><td>14:39:53</td><td>Time of day (login times)</td></tr>
+          <tr><td><em>TIMESTAMP</em></td><td>2024-03-15 14:39:53</td><td>Exact moment (logs, transactions)</td></tr>
+        </tbody></table>
+      </div>
+      <h3>📆 Current Date & Time</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Getting Today's Date</div>
+        <div class="sql-code"><span class="kw">SELECT</span> <span class="fn">CURRENT_DATE</span>;        <span class="cmt">-- today: 2024-03-15</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_TIME</span>;        <span class="cmt">-- now: 14:39:53</span>
+<span class="kw">SELECT</span> <span class="fn">CURRENT_TIMESTAMP</span>;   <span class="cmt">-- full: 2024-03-15 14:39:53</span></div>
+      </div>
+      <h3>🔍 Filtering by Date Range</h3>
+      <p>Use standard comparison operators on date columns. Always use <em>open-ended upper bounds</em> with timestamps to avoid missing late-night records:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Date Range Filtering</div>
+        <div class="sql-code"><span class="cmt">-- Sales made in July 2024</span>
+<span class="kw">SELECT</span> order_date, product_name, quantity
+<span class="kw">FROM</span>   sales
+<span class="kw">WHERE</span>  order_date >= <span class="str">'2024-07-01'</span>
+  <span class="kw">AND</span>  order_date <  <span class="str">'2024-08-01'</span>;  <span class="cmt">-- NOT <=, avoids edge case</span>
+
+<span class="cmt">-- Events in the last 7 days (rolling window)</span>
+<span class="kw">SELECT</span> event_time, event_type
+<span class="kw">FROM</span>   logs
+<span class="kw">WHERE</span>  event_time >= <span class="fn">CURRENT_DATE</span> - <span class="kw">INTERVAL</span> <span class="str">'7'</span> <span class="kw">DAY</span>
+  <span class="kw">AND</span>  event_time <  <span class="fn">CURRENT_DATE</span>;</div>
+      </div>
+      <h3>✂️ Extracting Date Parts</h3>
+      <p><em>EXTRACT()</em> pulls out a specific part of a date — year, month, day, hour, etc.:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>EXTRACT Examples</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  order_id,
+  <span class="fn">EXTRACT</span>(<span class="kw">YEAR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> yr,
+  <span class="fn">EXTRACT</span>(<span class="kw">MONTH</span> <span class="kw">FROM</span> order_date) <span class="kw">AS</span> mo,
+  <span class="fn">EXTRACT</span>(<span class="kw">DAY</span>   <span class="kw">FROM</span> order_date) <span class="kw">AS</span> dy,
+  <span class="fn">EXTRACT</span>(<span class="kw">HOUR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> hr
+<span class="kw">FROM</span>   sales;</div>
+      </div>
+      <h3>📊 Grouping by Month & Year (Trend Analysis)</h3>
+      <p>The most common pattern in data analysis: count or sum events by time period to see trends:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Monthly Sales Trend</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  <span class="fn">EXTRACT</span>(<span class="kw">YEAR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> year,
+  <span class="fn">EXTRACT</span>(<span class="kw">MONTH</span> <span class="kw">FROM</span> order_date) <span class="kw">AS</span> month,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_orders,
+  <span class="fn">SUM</span>(amount)  <span class="kw">AS</span> revenue
+<span class="kw">FROM</span>   sales
+<span class="kw">GROUP BY</span> year, month    <span class="cmt">-- group by BOTH — month alone repeats across years!</span>
+<span class="kw">ORDER BY</span> year, month;</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 Result — monthly trend</div>
+        <table class="db-table"><thead><tr><th>year</th><th>month</th><th>total_orders</th><th>revenue</th></tr></thead>
+        <tbody>
+          <tr><td>2023</td><td>11</td><td class="highlight">76</td><td>$45,200</td></tr>
+          <tr><td>2023</td><td>12</td><td class="highlight">85</td><td>$52,800</td></tr>
+          <tr><td>2024</td><td>1</td><td class="highlight">71</td><td>$39,400</td></tr>
+          <tr><td>2024</td><td>2</td><td class="highlight">69</td><td>$38,100</td></tr>
+        </tbody></table>
+      </div>
+      <div class="callout callout-warn">
+        <div class="callout-icon">⚠️</div>
+        <div><div class="callout-title">Always group by YEAR and MONTH together!</div>If you only GROUP BY month, January 2023 and January 2024 collapse into one row. Always include year to distinguish across years.</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to count how many orders were placed each day in the last 30 days. Return order_date and order_count, sorted by date.",
+      answer: "SELECT order_date, COUNT(*) AS order_count FROM sales WHERE order_date >= CURRENT_DATE - INTERVAL '30' DAY GROUP BY order_date ORDER BY order_date;",
+      hint: "Use WHERE order_date >= CURRENT_DATE - INTERVAL '30' DAY, then GROUP BY order_date.",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('count') && v.includes('group by order_date') && (v.includes('interval') || v.includes('current_date'));
+      }
+    }
+  },
+  {
+    id: 16,
+    section: "Data Analysis",
+    title: "Window Functions for Analysis",
+    subtitle: "Running totals, moving averages, rankings and row-by-row deltas",
+    tag: "LESSON 17 · WINDOW FUNCTIONS",
+    level: "ADVANCED",
+    content: `
+      <p>Window functions are arguably the most powerful tool in the data analyst's SQL toolkit. Unlike GROUP BY which collapses rows into one, <strong>window functions compute a result for each row while still seeing neighboring rows</strong> — the "window" of data around it.</p>
+      <div class="callout callout-info">
+        <div class="callout-icon">ℹ️</div>
+        <div><div class="callout-title">The OVER() Clause</div>All window functions use <code>OVER()</code>. Inside OVER you define:<br>• <strong>PARTITION BY</strong> — reset the window for each group (like GROUP BY per window)<br>• <strong>ORDER BY</strong> — define the row order within the window<br>• <strong>ROWS/RANGE BETWEEN</strong> — define exactly how many rows to include</div>
+      </div>
+      <h3>🏆 RANK, DENSE_RANK & ROW_NUMBER</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Ranking Functions</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  name, price,
+  <span class="fn">RANK</span>()        <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> rank,
+  <span class="fn">DENSE_RANK</span>()  <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> dense_rank,
+  <span class="fn">ROW_NUMBER</span>()  <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> price <span class="kw">DESC</span>) <span class="kw">AS</span> row_num
+<span class="kw">FROM</span> product;</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 Difference between ranking functions</div>
+        <table class="db-table"><thead><tr><th>name</th><th>price</th><th>RANK</th><th>DENSE_RANK</th><th>ROW_NUMBER</th></tr></thead>
+        <tbody>
+          <tr><td>Laptop</td><td>$999</td><td class="highlight">1</td><td class="highlight">1</td><td class="highlight">1</td></tr>
+          <tr><td>Smart TV</td><td>$799</td><td class="highlight">2</td><td class="highlight">2</td><td class="highlight">2</td></tr>
+          <tr><td>Sneakers</td><td>$120</td><td class="highlight">3</td><td class="highlight">3</td><td class="highlight">3</td></tr>
+          <tr><td>Jeans</td><td>$120</td><td class="highlight">3</td><td class="highlight">3</td><td class="highlight">4</td></tr>
+          <tr><td>Leggings</td><td>$80</td><td class="highlight">5</td><td class="highlight">4</td><td class="highlight">5</td></tr>
+        </tbody></table>
+      </div>
+      <h3>📈 Running Total (Cumulative Sum)</h3>
+      <p>A running total accumulates values as you move through rows — great for showing cumulative revenue or spend over time:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Running Total</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  order_date,
+  amount,
+  <span class="fn">SUM</span>(amount) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> order_date) <span class="kw">AS</span> running_total
+<span class="kw">FROM</span> sales
+<span class="kw">ORDER BY</span> order_date;</div>
+      </div>
+      <h3>📉 Moving Average (Rolling Average)</h3>
+      <p>A moving average smooths out noise in time series data — perfect for trend analysis in finance, sales, or user metrics:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>7-Day Moving Average</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  sale_date,
+  daily_revenue,
+  <span class="fn">AVG</span>(daily_revenue) <span class="kw">OVER</span>(
+    <span class="kw">ORDER BY</span> sale_date
+    <span class="kw">ROWS BETWEEN</span> <span class="num">6</span> <span class="kw">PRECEDING AND CURRENT ROW</span>
+  ) <span class="kw">AS</span> moving_avg_7d     <span class="cmt">-- average of current + 6 previous days</span>
+<span class="kw">FROM</span> daily_sales;</div>
+      </div>
+      <h3>↕️ LAG & LEAD — Compare to Previous/Next Row</h3>
+      <p><em>LAG</em> looks at the <em>previous</em> row's value. <em>LEAD</em> looks at the <em>next</em> row. Perfect for year-over-year or period-over-period comparisons:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Year-over-Year Revenue Delta</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  year,
+  revenue,
+  <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> year)  <span class="kw">AS</span> prev_year_revenue,
+  revenue - <span class="fn">LAG</span>(revenue) <span class="kw">OVER</span>(<span class="kw">ORDER BY</span> year) <span class="kw">AS</span> yoy_change
+<span class="kw">FROM</span> yearly_metrics
+<span class="kw">ORDER BY</span> year;</div>
+      </div>
+      <h3>📊 Percent of Total within a Group</h3>
+      <p>Use PARTITION BY to compute what percentage each item contributes to its group's total:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>% of Brand Revenue</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  product,
+  brand,
+  profit,
+  <span class="fn">ROUND</span>(
+    <span class="num">100.0</span> * profit / <span class="fn">SUM</span>(profit) <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> brand), <span class="num">2</span>
+  ) <span class="kw">AS</span> pct_of_brand
+<span class="kw">FROM</span> sales;</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a query to show each sale's date, amount, and a running total of revenue ordered by date.",
+      answer: "SELECT sale_date, amount, SUM(amount) OVER (ORDER BY sale_date) AS running_total FROM sales ORDER BY sale_date;",
+      hint: "SUM(amount) OVER (ORDER BY sale_date) computes the running total.",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('sum(amount)') && v.includes('over') && v.includes('order by');
+      }
+    }
+  },
+  {
+    id: 17,
+    section: "Data Analysis",
+    title: "CTEs & GROUP BY Extensions",
+    subtitle: "Write cleaner queries with CTEs and unlock ROLLUP, CUBE & GROUPING SETS",
+    tag: "LESSON 18 · CTEs & GROUPING",
+    level: "ADVANCED",
+    content: `
+      <p>Two features that take your analysis SQL from functional to <em>professional-grade</em>: Common Table Expressions (CTEs) for readability, and GROUP BY extensions for multi-level aggregations.</p>
+      <h3>📜 Common Table Expressions (WITH clause)</h3>
+      <p>A <strong>CTE</strong> is a named temporary result set defined at the top of a query with the <em>WITH</em> keyword. Think of it as creating a named "view" that exists only for the duration of your query — making complex queries dramatically more readable.</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>CTE Syntax</div>
+        <div class="sql-code"><span class="kw">WITH</span> cte_name <span class="kw">AS</span> (
+  <span class="cmt">-- This is the CTE: a named subquery</span>
+  <span class="kw">SELECT</span> product, <span class="fn">SUM</span>(profit) <span class="kw">AS</span> total_profit
+  <span class="kw">FROM</span>   sales
+  <span class="kw">GROUP BY</span> product
+)
+<span class="cmt">-- Now use the CTE like a regular table</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(total_profit) <span class="kw">AS</span> avg_product_profit
+<span class="kw">FROM</span>   cte_name;</div>
+      </div>
+      <h3>🔗 Chaining Multiple CTEs</h3>
+      <p>You can define multiple CTEs in one query — each can reference the ones defined before it:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Multiple CTEs — step-by-step analysis</div>
+        <div class="sql-code"><span class="kw">WITH</span>
+<span class="cmt">-- Step 1: monthly revenue per region</span>
+monthly_revenue <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    region,
+    <span class="fn">EXTRACT</span>(<span class="kw">YEAR</span>  <span class="kw">FROM</span> order_date) <span class="kw">AS</span> yr,
+    <span class="fn">EXTRACT</span>(<span class="kw">MONTH</span> <span class="kw">FROM</span> order_date) <span class="kw">AS</span> mo,
+    <span class="fn">SUM</span>(amount) <span class="kw">AS</span> revenue
+  <span class="kw">FROM</span> sales
+  <span class="kw">GROUP BY</span> region, yr, mo
+),
+<span class="cmt">-- Step 2: average monthly revenue per region</span>
+avg_by_region <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> region, <span class="fn">AVG</span>(revenue) <span class="kw">AS</span> avg_monthly
+  <span class="kw">FROM</span>   monthly_revenue
+  <span class="kw">GROUP BY</span> region
+)
+<span class="cmt">-- Final: regions above the overall average</span>
+<span class="kw">SELECT</span> region, avg_monthly
+<span class="kw">FROM</span>   avg_by_region
+<span class="kw">WHERE</span>  avg_monthly > (<span class="kw">SELECT</span> <span class="fn">AVG</span>(avg_monthly) <span class="kw">FROM</span> avg_by_region)
+<span class="kw">ORDER BY</span> avg_monthly <span class="kw">DESC</span>;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">💡</div>
+        <div><div class="callout-title">CTEs vs Subqueries</div>Both CTEs and subqueries achieve the same result, but CTEs are <strong>named, reusable within the same query</strong>, and far easier to read and debug. Prefer CTEs for any query with more than one layer of nesting.</div>
+      </div>
+      <h3>📊 ROLLUP — Subtotals & Grand Totals</h3>
+      <p><em>ROLLUP</em> extends GROUP BY to automatically compute subtotals and a grand total:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>ROLLUP</div>
+        <div class="sql-code"><span class="kw">SELECT</span>
+  <span class="fn">COALESCE</span>(region, <span class="str">'ALL REGIONS'</span>) <span class="kw">AS</span> region,
+  <span class="fn">COALESCE</span>(product, <span class="str">'ALL PRODUCTS'</span>) <span class="kw">AS</span> product,
+  <span class="fn">COUNT</span>(order_id) <span class="kw">AS</span> orders
+<span class="kw">FROM</span> sales
+<span class="kw">GROUP BY ROLLUP</span> (region, product);</div>
+      </div>
+      <div class="table-viz">
+        <div class="table-viz-header">📊 ROLLUP generates subtotals at each level</div>
+        <table class="db-table"><thead><tr><th>region</th><th>product</th><th>orders</th></tr></thead>
+        <tbody>
+          <tr><td>USA</td><td>Laptop</td><td>10</td></tr>
+          <tr><td>USA</td><td>Mouse</td><td>5</td></tr>
+          <tr><td class="highlight">USA</td><td class="highlight">ALL PRODUCTS</td><td class="highlight">15</td></tr>
+          <tr><td>UK</td><td>Laptop</td><td>6</td></tr>
+          <tr><td class="highlight">UK</td><td class="highlight">ALL PRODUCTS</td><td class="highlight">6</td></tr>
+          <tr><td class="highlight">ALL REGIONS</td><td class="highlight">ALL PRODUCTS</td><td class="highlight">21</td></tr>
+        </tbody></table>
+      </div>
+      <h3>🎲 GROUPING SETS — Custom Multi-Level Groups</h3>
+      <p><em>GROUPING SETS</em> lets you specify <em>exactly</em> which groupings you want in one query — no UNION needed:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>GROUPING SETS</div>
+        <div class="sql-code"><span class="cmt">-- Group by (region, product) AND by (region) in one query</span>
+<span class="kw">SELECT</span> region, product, <span class="fn">COUNT</span>(order_id) <span class="kw">AS</span> orders
+<span class="kw">FROM</span>   sales
+<span class="kw">GROUP BY GROUPING SETS</span> (
+  (region, product),   <span class="cmt">-- detail level</span>
+  (region),            <span class="cmt">-- region subtotal</span>
+  ()                   <span class="cmt">-- grand total</span>
+);</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a CTE called 'dept_totals' that sums salary per department_id from employees, then select only departments where the total exceeds 50000.",
+      answer: "WITH dept_totals AS (SELECT department_id, SUM(salary) AS total_salary FROM employees GROUP BY department_id) SELECT department_id, total_salary FROM dept_totals WHERE total_salary > 50000;",
+      hint: "WITH dept_totals AS (SELECT department_id, SUM(salary) AS total_salary FROM employees GROUP BY department_id) SELECT ... FROM dept_totals WHERE total_salary > 50000;",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('with') && v.includes('dept_totals') && v.includes('sum(salary)') && v.includes('from dept_totals') && v.includes('50000');
+      }
+    }
+  },
+  {
+    id: 18,
+    section: "Detection Rules",
+    title: "Building Detection Rules with SQL",
+    subtitle: "Use SQL to detect anomalies, threats and suspicious patterns in data",
+    tag: "LESSON 19 · DETECTION",
+    level: "ADVANCED",
+    content: `
+      <p>SQL is not just for reporting — it's a powerful engine for <strong>detection rules</strong>. Security teams, fraud analysts, and data engineers use SQL to automatically surface suspicious patterns, threshold breaches, and behavioral anomalies across millions of rows.</p>
+      <div class="callout callout-info">
+        <div class="callout-icon">🔍</div>
+        <div><div class="callout-title">What is a Detection Rule?</div>A detection rule is a SQL query that returns rows only when a specific suspicious condition is true. If the query returns results → alert fires. If empty → no alert. Simple, auditable, and powerful.</div>
+      </div>
+      <h3>🚨 Pattern 1 — Threshold-Based Alerts</h3>
+      <p>The simplest detection: flag anything that exceeds a defined limit. Used for rate limiting, spend caps, login attempts:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Brute Force Login Detection</div>
+        <div class="sql-code"><span class="cmt">-- Flag users with more than 10 failed logins in 5 minutes</span>
+<span class="kw">SELECT</span>
+  user_id,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> failed_attempts,
+  <span class="fn">MIN</span>(event_time) <span class="kw">AS</span> first_attempt,
+  <span class="fn">MAX</span>(event_time) <span class="kw">AS</span> last_attempt
+<span class="kw">FROM</span>   auth_logs
+<span class="kw">WHERE</span>  event_type = <span class="str">'FAILED_LOGIN'</span>
+  <span class="kw">AND</span>  event_time >= <span class="fn">CURRENT_TIMESTAMP</span> - <span class="kw">INTERVAL</span> <span class="str">'5'</span> <span class="kw">MINUTE</span>
+<span class="kw">GROUP BY</span> user_id
+<span class="kw">HAVING</span>   <span class="fn">COUNT</span>(*) > <span class="num">10</span>
+<span class="kw">ORDER BY</span> failed_attempts <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>📊 Pattern 2 — Statistical Anomaly Detection</h3>
+      <p>Flag values that deviate significantly from the historical average — using standard deviation:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Unusual Transaction Amount</div>
+        <div class="sql-code"><span class="kw">WITH</span> stats <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    user_id,
+    <span class="fn">AVG</span>(amount)    <span class="kw">AS</span> avg_amount,
+    <span class="fn">STDDEV</span>(amount) <span class="kw">AS</span> stddev_amount
+  <span class="kw">FROM</span> transactions
+  <span class="kw">WHERE</span> tx_date >= <span class="fn">CURRENT_DATE</span> - <span class="kw">INTERVAL</span> <span class="str">'90'</span> <span class="kw">DAY</span>
+  <span class="kw">GROUP BY</span> user_id
+)
+<span class="cmt">-- Flag transactions more than 3 standard deviations above average</span>
+<span class="kw">SELECT</span>
+  t.user_id,
+  t.amount,
+  t.tx_date,
+  s.avg_amount,
+  s.stddev_amount
+<span class="kw">FROM</span>   transactions t
+<span class="kw">JOIN</span>   stats s <span class="kw">ON</span> t.user_id = s.user_id
+<span class="kw">WHERE</span>  t.amount > s.avg_amount + (<span class="num">3</span> * s.stddev_amount)  <span class="cmt">-- 3σ rule</span>
+  <span class="kw">AND</span>  t.tx_date >= <span class="fn">CURRENT_DATE</span> - <span class="kw">INTERVAL</span> <span class="str">'1'</span> <span class="kw">DAY</span>
+<span class="kw">ORDER BY</span> t.amount <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>🔁 Pattern 3 — Impossible Travel / Velocity Detection</h3>
+      <p>Detect logins from two different locations within a time window that's too short to travel between them:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Impossible Travel (LAG pattern)</div>
+        <div class="sql-code"><span class="kw">WITH</span> login_pairs <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    user_id,
+    country,
+    <span class="fn">LAG</span>(country)     <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> login_time) <span class="kw">AS</span> prev_country,
+    login_time,
+    <span class="fn">LAG</span>(login_time)  <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> user_id <span class="kw">ORDER BY</span> login_time) <span class="kw">AS</span> prev_time
+  <span class="kw">FROM</span> logins
+)
+<span class="kw">SELECT</span>
+  user_id,
+  prev_country <span class="kw">AS</span> from_country,
+  country      <span class="kw">AS</span> to_country,
+  prev_time    <span class="kw">AS</span> login_1,
+  login_time   <span class="kw">AS</span> login_2
+<span class="kw">FROM</span>  login_pairs
+<span class="kw">WHERE</span> country != prev_country                      <span class="cmt">-- different country</span>
+  <span class="kw">AND</span> login_time - prev_time < <span class="kw">INTERVAL</span> <span class="str">'2'</span> <span class="kw">HOUR</span>  <span class="cmt">-- within 2 hours</span>
+  <span class="kw">AND</span> prev_country <span class="kw">IS NOT NULL</span>;</div>
+      </div>
+      <h3>📈 Pattern 4 — Spike Detection (vs Rolling Average)</h3>
+      <p>Flag days where a metric is dramatically higher than its recent rolling average — catches sudden surges in errors, traffic, or fraud:</p>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Error Spike Detection</div>
+        <div class="sql-code"><span class="kw">WITH</span> daily_errors <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    error_date,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> error_count
+  <span class="kw">FROM</span> error_logs
+  <span class="kw">GROUP BY</span> error_date
+),
+with_rolling_avg <span class="kw">AS</span> (
+  <span class="kw">SELECT</span>
+    error_date,
+    error_count,
+    <span class="fn">AVG</span>(error_count) <span class="kw">OVER</span>(
+      <span class="kw">ORDER BY</span> error_date
+      <span class="kw">ROWS BETWEEN</span> <span class="num">6</span> <span class="kw">PRECEDING AND</span> <span class="num">1</span> <span class="kw">PRECEDING</span>  <span class="cmt">-- last 6 days, NOT today</span>
+    ) <span class="kw">AS</span> avg_7d
+  <span class="kw">FROM</span> daily_errors
+)
+<span class="kw">SELECT</span> error_date, error_count, <span class="fn">ROUND</span>(avg_7d, <span class="num">1</span>) <span class="kw">AS</span> baseline
+<span class="kw">FROM</span>   with_rolling_avg
+<span class="kw">WHERE</span>  error_count > avg_7d * <span class="num">2</span>    <span class="cmt">-- 2× normal rate = spike!</span>
+  <span class="kw">AND</span>  avg_7d <span class="kw">IS NOT NULL</span>
+<span class="kw">ORDER BY</span> error_date <span class="kw">DESC</span>;</div>
+      </div>
+      <h3>🔍 Pattern 5 — Dormant Account Sudden Activity</h3>
+      <div class="sql-block">
+        <div class="sql-block-header"><div class="sql-dots"><div class="sql-dot"></div><div class="sql-dot"></div><div class="sql-dot"></div></div>Account Reactivation Alert</div>
+        <div class="sql-code"><span class="cmt">-- Accounts inactive 90+ days that suddenly made a transaction today</span>
+<span class="kw">SELECT</span>
+  t.user_id,
+  t.amount,
+  t.tx_date <span class="kw">AS</span> new_activity_date,
+  <span class="fn">MAX</span>(prev.tx_date) <span class="kw">AS</span> last_activity_before
+<span class="kw">FROM</span>   transactions t
+<span class="kw">JOIN</span>   transactions prev
+  <span class="kw">ON</span>  prev.user_id = t.user_id
+  <span class="kw">AND</span> prev.tx_date < t.tx_date
+<span class="kw">WHERE</span>  t.tx_date = <span class="fn">CURRENT_DATE</span>
+<span class="kw">GROUP BY</span> t.user_id, t.amount, t.tx_date
+<span class="kw">HAVING</span>   <span class="fn">MAX</span>(prev.tx_date) < <span class="fn">CURRENT_DATE</span> - <span class="kw">INTERVAL</span> <span class="str">'90'</span> <span class="kw">DAY</span>;</div>
+      </div>
+      <div class="callout callout-tip">
+        <div class="callout-icon">🛡</div>
+        <div><div class="callout-title">Detection Rule Best Practices</div>
+        • <strong>Add time bounds</strong> to every rule (e.g., last 24h) — without them queries scan the entire table<br>
+        • <strong>Tune thresholds</strong> based on historical baselines — avoid alert fatigue with too-sensitive rules<br>
+        • <strong>Use CTEs</strong> to keep detection logic readable and auditable<br>
+        • <strong>Index timestamp columns</strong> — detection queries run continuously and performance matters</div>
+      </div>
+    `,
+    exercise: {
+      prompt: "Write a detection rule to find user_ids who placed more than 5 orders in the last 1 hour (from an 'orders' table with user_id and order_time columns).",
+      answer: "SELECT user_id, COUNT(*) AS order_count FROM orders WHERE order_time >= CURRENT_TIMESTAMP - INTERVAL '1' HOUR GROUP BY user_id HAVING COUNT(*) > 5 ORDER BY order_count DESC;",
+      hint: "WHERE order_time >= CURRENT_TIMESTAMP - INTERVAL '1' HOUR, then GROUP BY user_id HAVING COUNT(*) > 5",
+      checkFn: (val) => {
+        const v = val.toLowerCase().replace(/\s+/g, ' ').trim();
+        return v.includes('count(*)') && v.includes('group by user_id') && v.includes('having') && (v.includes('interval') || v.includes('current_timestamp'));
+      }
+    }
+  }
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let currentLesson = 0;
+let completed = new Set();
+
+// ─── RENDER SIDEBAR ─────────────────────────────────────────────────────────
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  const sections = {};
+  lessons.forEach(l => {
+    if (!sections[l.section]) sections[l.section] = [];
+    sections[l.section].push(l);
+  });
+  let html = '';
+  Object.entries(sections).forEach(([sec, ls]) => {
+    html += `<div class="sidebar-section">${sec}</div>`;
+    ls.forEach(l => {
+      const isActive = l.id === currentLesson;
+      const isDone = completed.has(l.id);
+      html += `<div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}" onclick="goTo(${l.id})">
+        <div class="lesson-dot">${isDone ? '✓' : `<span class="lesson-num">${l.id + 1}</span>`}</div>
+        <span>${l.title}</span>
+      </div>`;
+    });
+  });
+  sb.innerHTML = html;
+}
+
+// ─── RENDER LESSON ──────────────────────────────────────────────────────────
+function renderLesson() {
+  const l = lessons[currentLesson];
+  const area = document.getElementById('contentArea');
+
+  const hasPrev = currentLesson > 0;
+  const hasNext = currentLesson < lessons.length - 1;
+
+  area.innerHTML = `
+    <div class="lesson-header">
+      <div class="lesson-tag">${l.tag}</div>
+      <h1 class="lesson-title">${l.title}</h1>
+      <p class="lesson-subtitle">${l.subtitle}</p>
+    </div>
+    <div class="lesson-body">${l.content}</div>
+
+    <div class="exercise-panel">
+      <div class="exercise-header">
+        <div class="exercise-title">✍️ Practice Exercise</div>
+        <div class="exercise-badge">Try it yourself</div>
+      </div>
+      <div class="exercise-prompt">${l.exercise.prompt}</div>
+      <div class="exercise-editor">
+        <textarea class="exercise-textarea" id="exerciseInput" placeholder="Write your SQL here..." spellcheck="false"></textarea>
+      </div>
+      <div class="exercise-actions">
+        <button class="btn btn-primary" onclick="checkAnswer()">▶ Run Query</button>
+        <button class="btn btn-secondary" onclick="showHint()">💡 Hint</button>
+        <button class="btn btn-ask" onclick="askAboutExercise()">✦ Ask Tutor</button>
+      </div>
+      <div class="result-box" id="resultBox"></div>
+    </div>
+
+    <div class="nav-bar">
+      ${hasPrev ? `<button class="btn-nav" onclick="goTo(${currentLesson - 1})">← Previous</button>` : ''}
+      ${hasNext ? `<button class="btn-nav btn-nav-next" onclick="completeAndNext()">Next Lesson →</button>` : '<button class="btn-nav btn-nav-next" onclick="completeAndNext()">🎓 Complete!</button>'}
+    </div>
+  `;
+
+  updateProgress();
+  renderSidebar();
+  area.scrollTop = 0;
+}
+
+function updateProgress() {
+  const total = lessons.length;
+  const done = completed.size;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = Math.max(5, pct) + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total}`;
+
+  const l = lessons[currentLesson];
+  document.getElementById('levelBadge').textContent = l.level;
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────────
+function goTo(id) {
+  currentLesson = id;
+  renderLesson();
+}
+
+function completeAndNext() {
+  completed.add(currentLesson);
+  if (currentLesson < lessons.length - 1) {
+    currentLesson++;
+    renderLesson();
+  } else {
+    renderLesson();
+  }
+}
+
+// ─── EXERCISE ───────────────────────────────────────────────────────────────
+function checkAnswer() {
+  const val = document.getElementById('exerciseInput').value;
+  const l = lessons[currentLesson];
+  const box = document.getElementById('resultBox');
+
+  if (!val.trim()) {
+    box.className = 'result-box show';
+    box.innerHTML = `<div class="result-error">⚠ Empty query</div><div class="result-message">Please write something first!</div>`;
+    return;
+  }
+
+  const correct = l.exercise.checkFn(val);
+  box.className = 'result-box show';
+  if (correct) {
+    box.innerHTML = `<div class="result-success">✅ Correct! Great job!</div><div class="result-message">Your query is right. Feel free to move to the next lesson or experiment further.</div>`;
+    completed.add(currentLesson);
+    updateProgress();
+    renderSidebar();
+  } else {
+    box.innerHTML = `<div class="result-error">❌ Not quite right</div><div class="result-message">Check your syntax and try again. Click 💡 Hint if you're stuck!</div>`;
+  }
+}
+
+function showHint() {
+  const l = lessons[currentLesson];
+  const box = document.getElementById('resultBox');
+  box.className = 'result-box show';
+  box.innerHTML = `<div class="result-success" style="color:var(--accent4)">💡 Hint</div><div class="result-message">${l.exercise.hint}</div>`;
+}
+
+function askAboutExercise() {
+  const l = lessons[currentLesson];
+  const val = document.getElementById('exerciseInput').value;
+  const q = val.trim()
+    ? `I'm on the exercise "${l.exercise.prompt}". My attempt is: ${val}. Can you help me?`
+    : `Can you explain how to approach this exercise: "${l.exercise.prompt}"?`;
+  document.getElementById('chatInput').value = q;
+  sendChat();
+}
+
+// ─── AI CHAT ────────────────────────────────────────────────────────────────
+// ─── API KEY MANAGEMENT ───────────────────────────────────────────────────────
+let _apiKey = '';
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val.startsWith('sk-')) {
+    document.getElementById('apiKeyInput').style.borderColor = 'var(--accent3)';
+    document.getElementById('apiKeyInput').placeholder = 'Must start with sk-ant-...';
+    return;
+  }
+  _apiKey = val;
+  document.getElementById('apiKeyForm').style.display = 'none';
+  document.getElementById('apiKeySaved').style.display = 'flex';
+}
+
+function changeApiKey() {
+  _apiKey = '';
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('apiKeyInput').style.borderColor = '';
+  document.getElementById('apiKeyForm').style.display = 'flex';
+  document.getElementById('apiKeySaved').style.display = 'none';
+}
+
+async function sendChat() {
+  if (!_apiKey) {
+    const chatDiv = document.getElementById('chatMessages');
+    chatDiv.innerHTML += `<div class="msg msg-ai"><div class="msg-bubble" style="color:var(--accent3)">⚠️ Please enter your Anthropic API key in the top-right corner first — it stays only in your browser!</div></div>`;
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+    return;
+  }
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  const chatDiv = document.getElementById('chatMessages');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // Add user message
+  chatDiv.innerHTML += `<div class="msg msg-user"><div class="msg-bubble">${escapeHtml(msg)}</div></div>`;
+  input.value = '';
+  sendBtn.disabled = true;
+
+  // Typing indicator
+  const typingId = 'typing-' + Date.now();
+  chatDiv.innerHTML += `<div class="msg msg-ai" id="${typingId}"><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>`;
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+
+  const l = lessons[currentLesson];
+  const systemPrompt = `You are SQLify, a friendly and encouraging SQL tutor for absolute beginners. The student is currently on lesson: "${l.title}" (${l.tag}).
+
+Be conversational, use analogies, and keep explanations short and digestible. Use code examples in backticks when helpful. When showing SQL, use proper formatting. Never be condescending. Celebrate progress. Keep responses to 3-4 sentences max unless a longer explanation is truly needed.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'anthropic-version': '2023-06-01',
+        'x-api-key': _apiKey
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "Sorry, I couldn't get a response. Try again!";
+
+    document.getElementById(typingId).outerHTML = `<div class="msg msg-ai"><div class="msg-bubble">${formatReply(reply)}</div></div>`;
+  } catch (e) {
+    document.getElementById(typingId).outerHTML = `<div class="msg msg-ai"><div class="msg-bubble" style="color:var(--accent3)">⚠️ Couldn't connect. Double-check your API key is valid and try again!</div></div>`;
+  }
+
+  sendBtn.disabled = false;
+  chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+
+function formatReply(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+});
+
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────────────
+function switchTab(tab) {
+  const app = document.getElementById('appView');
+  const cs  = document.getElementById('cheatSheet');
+  const t1  = document.getElementById('tabTutorial');
+  const t2  = document.getElementById('tabCheatsheet');
+  if (tab === 'tutorial') {
+    app.style.display = 'grid';
+    cs.style.display  = 'none';
+    t1.classList.add('active');
+    t2.classList.remove('active');
+  } else {
+    app.style.display = 'none';
+    cs.style.display  = 'block';
+    t1.classList.remove('active');
+    t2.classList.add('active');
+  }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderLesson();
+</script>
+</body>
+</html>
